@@ -11,3 +11,4 @@
 
 Format: Michael Nygard's ADR template (Context / Decision / Consequences /
 Alternatives). Add a new file per decision; never edit history.
+| 0009 | Social sentiment deferred | Accepted |

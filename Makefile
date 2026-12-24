@@ -50,5 +50,30 @@ migrate-new:
 migrate-history:
 	$(PY) -m alembic history --verbose
 
+
+compose-up:
+	docker compose up -d
+
+compose-down:
+	docker compose down
+
+compose-ps:
+	docker compose ps
+
+timescale-setup:
+	docker exec -i openquant-pg psql -U openquant -d openquant < scripts/timescale_setup.sql
+
+lakehouse:
+	$(PY) scripts/run_lakehouse.py --step all
+
+lakehouse-bronze:
+	$(PY) scripts/run_lakehouse.py --step bronze
+
+lakehouse-silver:
+	$(PY) scripts/run_lakehouse.py --step silver
+
+lakehouse-gold:
+	$(PY) scripts/run_lakehouse.py --step gold
+
 clean:
 	rm -rf .mypy_cache .ruff_cache .pytest_cache .coverage htmlcov
