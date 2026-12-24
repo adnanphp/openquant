@@ -1,4 +1,4 @@
-# Phase 2 infrastructure: TimescaleDB (Postgres 16 + extension), MinIO, Redis
+# Phase 2 + 3a infrastructure
 # Start: docker compose up -d
 # Stop:  docker compose down
 services:
@@ -27,8 +27,8 @@ services:
       MINIO_ROOT_USER: minioadmin
       MINIO_ROOT_PASSWORD: minioadmin
     ports:
-      - "9000:9000"   # S3 API
-      - "9001:9001"   # web console
+      - "9000:9000"
+      - "9001:9001"
     volumes:
       - minio_data:/data
     healthcheck:
@@ -47,6 +47,31 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  spark-master:
+    image: apache/spark:3.5.10
+    container_name: openquant-spark-master
+    command: /opt/spark/bin/spark-class org.apache.spark.deploy.master.Master
+    environment:
+      - SPARK_NO_DAEMONIZE=true
+    ports:
+      - "7077:7077"
+      - "8080:8080"
+    volumes:
+      - ./spark_jobs:/opt/spark_jobs
+
+  spark-worker:
+    image: apache/spark:3.5.10
+    container_name: openquant-spark-worker
+    command: /opt/spark/bin/spark-class org.apache.spark.deploy.worker.Worker spark://spark-master:7077
+    environment:
+      - SPARK_NO_DAEMONIZE=true
+      - SPARK_WORKER_MEMORY=2G
+      - SPARK_WORKER_CORES=2
+    depends_on:
+      - spark-master
+    volumes:
+      - ./spark_jobs:/opt/spark_jobs
 
 volumes:
   pg_data:
