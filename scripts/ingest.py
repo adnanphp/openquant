@@ -1,8 +1,11 @@
-"""CLI: ingest market data via yfinance into Postgres.
+"""CLI: ingest market, news, fundamentals, economic data.
 
 Usage:
-    python scripts/ingest.py --symbols AAPL MSFT --start 2024-01-01
-    python scripts/ingest.py --config config/symbols.yaml
+    python scripts/ingest.py --source market --symbols AAPL MSFT
+    python scripts/ingest.py --source news --symbols AAPL --provider finnhub
+    python scripts/ingest.py --source fundamentals --symbols AAPL
+    python scripts/ingest.py --source economic
+    python scripts/ingest.py --source all --config config/symbols.yaml
 """
 from __future__ import annotations
 
@@ -13,7 +16,10 @@ from pathlib import Path
 
 import yaml
 
+from openquant.ingestion.economic import FredEconomicConnector
+from openquant.ingestion.fundamentals import YFinanceFundamentalsConnector
 from openquant.ingestion.market import YFinanceMarketConnector
+from openquant.ingestion.news import FinnhubNewsConnector, RssNewsConnector
 from openquant.shared.logging import configure_logging, get_logger
 from openquant.storage.postgres import (
     ensure_tables,
@@ -21,6 +27,9 @@ from openquant.storage.postgres import (
     record_run_finish,
     record_run_start,
     upsert_corporate_actions,
+    upsert_economic,
+    upsert_fundamentals,
+    upsert_news,
     upsert_prices,
 )
 
@@ -35,8 +44,77 @@ def load_symbols(config_path: str | None, cli_symbols: list[str] | None) -> tupl
     return cfg["symbols"], date.fromisoformat(cfg.get("default_start", "2018-01-01"))
 
 
+def run_market(engine, symbols, start, end) -> int:
+    run_id = record_run_start(engine, "yfinance_market")
+    rows = 0
+    err = None
+    try:
+        c = YFinanceMarketConnector(auto_adjust=False, threads=True)
+        prices = c.fetch(symbols=symbols, start=start, end=end)
+        rows += upsert_prices(engine, prices)
+        actions = c.fetch_corporate_actions(symbols, start=start, end=end)
+        rows += upsert_corporate_actions(engine, actions)
+    except Exception as exc:  # noqa: BLE001
+        err = str(exc)
+        log.error("market_failed", error=err)
+    finally:
+        record_run_finish(engine, run_id, rows=rows, error=err)
+    return rows
+
+
+def run_news(engine, symbols, start, end, provider: str) -> int:
+    run_id = record_run_start(engine, f"{provider}_news")
+    rows = 0
+    err = None
+    try:
+        c = FinnhubNewsConnector() if provider == "finnhub" else RssNewsConnector()
+        articles = c.fetch(symbols=symbols, start=start, end=end)
+        rows = upsert_news(engine, articles)
+    except Exception as exc:  # noqa: BLE001
+        err = str(exc)
+        log.error("news_failed", error=err)
+    finally:
+        record_run_finish(engine, run_id, rows=rows, error=err)
+    return rows
+
+
+def run_fundamentals(engine, symbols) -> int:
+    run_id = record_run_start(engine, "yfinance_fundamentals")
+    rows = 0
+    err = None
+    try:
+        c = YFinanceFundamentalsConnector()
+        snaps = c.fetch(symbols=symbols)
+        rows = upsert_fundamentals(engine, snaps)
+    except Exception as exc:  # noqa: BLE001
+        err = str(exc)
+        log.error("fundamentals_failed", error=err)
+    finally:
+        record_run_finish(engine, run_id, rows=rows, error=err)
+    return rows
+
+
+def run_economic(engine, start, end) -> int:
+    run_id = record_run_start(engine, "fred_economic")
+    rows = 0
+    err = None
+    try:
+        c = FredEconomicConnector()
+        obs = c.fetch(start=start, end=end)
+        rows = upsert_economic(engine, obs)
+    except Exception as exc:  # noqa: BLE001
+        err = str(exc)
+        log.error("economic_failed", error=err)
+    finally:
+        record_run_finish(engine, run_id, rows=rows, error=err)
+    return rows
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description="OpenQuant market ingestion (yfinance)")
+    parser = argparse.ArgumentParser(description="OpenQuant ingestion")
+    parser.add_argument("--source", default="market",
+                        choices=["market", "news", "fundamentals", "economic", "all"])
+    parser.add_argument("--provider", default="finnhub", choices=["finnhub", "rss"])
     parser.add_argument("--config", default="config/symbols.yaml")
     parser.add_argument("--symbols", nargs="*")
     parser.add_argument("--start")
@@ -52,28 +130,22 @@ def main() -> int:
     engine = get_engine()
     ensure_tables(engine)
 
-    run_id = record_run_start(engine, "yfinance_market")
-    rows_total = 0
-    error: str | None = None
-    try:
-        connector = YFinanceMarketConnector(auto_adjust=False, threads=True)
-        log.info("fetching_prices", symbols=symbols, start=start.isoformat())
-        prices = connector.fetch(symbols=symbols, start=start, end=end)
-        rows_total += upsert_prices(engine, prices)
-        log.info("prices_upserted", rows=len(prices))
+    sources = (
+        ["market", "news", "fundamentals", "economic"]
+        if args.source == "all" else [args.source]
+    )
+    for src in sources:
+        if src == "market":
+            n = run_market(engine, symbols, start, end)
+        elif src == "news":
+            n = run_news(engine, symbols, start, end, args.provider)
+        elif src == "fundamentals":
+            n = run_fundamentals(engine, symbols)
+        else:
+            n = run_economic(engine, start, end)
+        log.info("source_done", source=src, rows=n)
 
-        log.info("fetching_corporate_actions", symbols=symbols)
-        actions = connector.fetch_corporate_actions(symbols, start=start, end=end)
-        rows_total += upsert_corporate_actions(engine, actions)
-        log.info("corporate_actions_upserted", rows=len(actions))
-
-    except Exception as exc:  # noqa: BLE001
-        error = str(exc)
-        log.error("ingestion_failed", error=error)
-    finally:
-        record_run_finish(engine, run_id, rows=rows_total, error=error)
-
-    return 1 if error else 0
+    return 0
 
 
 if __name__ == "__main__":

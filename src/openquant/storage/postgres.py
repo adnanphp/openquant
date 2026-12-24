@@ -17,7 +17,7 @@ from sqlalchemy import (
     UniqueConstraint,
     create_engine,
 )
-from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.dialects.postgresql import JSONB, insert
 from sqlalchemy.engine import Engine
 
 from openquant.shared.config import get_settings
@@ -178,3 +178,131 @@ def record_run_finish(
                 error_message=error,
             )
         )
+
+
+# --- Phase 1 additions: news, fundamentals, economic ---
+
+raw_news = Table(
+    "raw_news",
+    metadata,
+    Column("id", BigInteger, primary_key=True, autoincrement=True),
+    Column("external_id", String(128), nullable=False),
+    Column("symbol", String(16)),
+    Column("published_at", DateTime(timezone=True), nullable=False),
+    Column("source", String(64), nullable=False),
+    Column("title", Text, nullable=False),
+    Column("url", Text),
+    Column("summary", Text),
+    Column("raw_payload", JSONB),  # native JSON; was Text, broke on nested Finnhub payloads
+    Column("ingested_at", DateTime(timezone=True), nullable=False),
+    UniqueConstraint("source", "external_id", name="uq_raw_news"),
+)
+
+raw_fundamentals = Table(
+    "raw_fundamentals",
+    metadata,
+    Column("id", BigInteger, primary_key=True, autoincrement=True),
+    Column("symbol", String(16), nullable=False),
+    Column("snapshot_date", Date, nullable=False),
+    Column("market_cap", Numeric(24, 2)),
+    Column("trailing_pe", Numeric(18, 6)),
+    Column("forward_pe", Numeric(18, 6)),
+    Column("trailing_eps", Numeric(18, 6)),
+    Column("forward_eps", Numeric(18, 6)),
+    Column("price_to_book", Numeric(18, 6)),
+    Column("price_to_sales", Numeric(18, 6)),
+    Column("profit_margin", Numeric(18, 6)),
+    Column("operating_margin", Numeric(18, 6)),
+    Column("gross_margin", Numeric(18, 6)),
+    Column("return_on_equity", Numeric(18, 6)),
+    Column("return_on_assets", Numeric(18, 6)),
+    Column("debt_to_equity", Numeric(18, 6)),
+    Column("total_revenue", Numeric(24, 2)),
+    Column("revenue_growth", Numeric(18, 6)),
+    Column("ebitda", Numeric(24, 2)),
+    Column("total_debt", Numeric(24, 2)),
+    Column("total_cash", Numeric(24, 2)),
+    Column("free_cashflow", Numeric(24, 2)),
+    Column("sector", String(64)),
+    Column("industry", String(128)),
+    Column("source", String(32), nullable=False, server_default="yfinance"),
+    Column("ingested_at", DateTime(timezone=True), nullable=False),
+    UniqueConstraint("symbol", "snapshot_date", name="uq_raw_fundamentals"),
+)
+
+raw_economic = Table(
+    "raw_economic",
+    metadata,
+    Column("id", BigInteger, primary_key=True, autoincrement=True),
+    Column("series_id", String(32), nullable=False),
+    Column("observation_date", Date, nullable=False),
+    Column("value", Numeric(18, 6)),
+    Column("source", String(16), nullable=False, server_default="fred"),
+    Column("ingested_at", DateTime(timezone=True), nullable=False),
+    UniqueConstraint("series_id", "observation_date", name="uq_raw_economic"),
+)
+
+
+def upsert_news(engine: Engine, rows: list[dict[str, Any]]) -> int:
+    if not rows:
+        return 0
+    import json as _json
+
+    now = datetime.now(UTC)
+
+    def _coerce(v: Any) -> Any:
+        """SQLAlchemy JSONB wants plain JSON-able values."""
+        return _json.loads(_json.dumps(v, default=str))
+
+    payload = [
+        {
+            "external_id": r["external_id"],
+            "symbol": r.get("symbol"),
+            "published_at": r["published_at"],
+            "source": r["source"],
+            "title": r["title"],
+            "url": r.get("url"),
+            "summary": r.get("summary"),
+            "raw_payload": _coerce(r.get("raw_payload", {})),
+            "ingested_at": now,
+        }
+        for r in rows
+    ]
+    stmt = insert(raw_news).values(payload)
+    stmt = stmt.on_conflict_do_update(
+        index_elements=["source", "external_id"],
+        set_={"title": stmt.excluded.title, "ingested_at": stmt.excluded.ingested_at},
+    )
+    with engine.begin() as conn:
+        conn.execute(stmt)
+    return len(payload)
+
+
+def upsert_fundamentals(engine: Engine, rows: list[dict[str, Any]]) -> int:
+    if not rows:
+        return 0
+    now = datetime.now(UTC)
+    payload = [{**r, "ingested_at": now} for r in rows]
+    stmt = insert(raw_fundamentals).values(payload)
+    stmt = stmt.on_conflict_do_update(
+        index_elements=["symbol", "snapshot_date"],
+        set_={"ingested_at": stmt.excluded.ingested_at},
+    )
+    with engine.begin() as conn:
+        conn.execute(stmt)
+    return len(payload)
+
+
+def upsert_economic(engine: Engine, rows: list[dict[str, Any]]) -> int:
+    if not rows:
+        return 0
+    now = datetime.now(UTC)
+    payload = [{**r, "ingested_at": now} for r in rows]
+    stmt = insert(raw_economic).values(payload)
+    stmt = stmt.on_conflict_do_update(
+        index_elements=["series_id", "observation_date"],
+        set_={"value": stmt.excluded.value, "ingested_at": stmt.excluded.ingested_at},
+    )
+    with engine.begin() as conn:
+        conn.execute(stmt)
+    return len(payload)
