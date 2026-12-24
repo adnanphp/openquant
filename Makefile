@@ -75,5 +75,18 @@ lakehouse-silver:
 lakehouse-gold:
 	$(PY) scripts/run_lakehouse.py --step gold
 
+
+kafka-up:
+	docker compose up -d kafka
+
+kafka-topics:
+	docker exec openquant-kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list
+
+kafka-produce:
+	$(PY) src/openquant/streaming/producer.py $(N)
+
+kafka-consume:
+	$(PY) src/openquant/streaming/consumer.py $(N)
+
 clean:
 	rm -rf .mypy_cache .ruff_cache .pytest_cache .coverage htmlcov
