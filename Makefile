@@ -1,0 +1,39 @@
+.PHONY: help install lint format typecheck test test-unit test-integration clean
+
+PY := .venv/bin/python
+
+help:
+	@echo "install           - create venv and install deps"
+	@echo "lint              - ruff check"
+	@echo "format            - ruff format"
+	@echo "typecheck         - mypy src/openquant"
+	@echo "test              - run all tests with coverage"
+	@echo "test-unit         - run unit tests only"
+	@echo "test-integration  - run integration tests only"
+
+install:
+	python3 -m venv .venv
+	$(PY) -m pip install -U pip
+	$(PY) -m pip install -e ".[dev]"
+
+lint:
+	$(PY) -m ruff check src tests
+
+format:
+	$(PY) -m ruff format src tests
+	$(PY) -m ruff check --fix src tests
+
+typecheck:
+	$(PY) -m mypy src/openquant
+
+test:
+	$(PY) -m pytest
+
+test-unit:
+	$(PY) -m pytest tests/unit
+
+test-integration:
+	$(PY) -m pytest tests/integration
+
+clean:
+	rm -rf .mypy_cache .ruff_cache .pytest_cache .coverage htmlcov
