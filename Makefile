@@ -35,5 +35,8 @@ test-unit:
 test-integration:
 	$(PY) -m pytest tests/integration
 
+ingest:
+	$(PY) scripts/ingest.py $(ARGS)
+
 clean:
 	rm -rf .mypy_cache .ruff_cache .pytest_cache .coverage htmlcov

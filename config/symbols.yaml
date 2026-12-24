@@ -1,0 +1,21 @@
+# OpenQuant watchlist — Phase 1
+# 8 instruments from the roadmap: 6 megacap tech + 2 broad ETFs
+symbols:
+  - AAPL
+  - MSFT
+  - NVDA
+  - AMZN
+  - GOOGL
+  - TSLA
+  - SPY
+  - QQQ
+
+# Default history window for backfill
+default_start: "2018-01-01"
+
+# yfinance settings — ALWAYS pass these explicitly (see ADR-0008)
+yfinance:
+  auto_adjust: false        # keep raw Close + separate Adj Close
+  multi_level_index: false  # flat columns, even for 1 ticker
+  interval: "1d"
+  threads: true
