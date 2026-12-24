@@ -1,8 +1,8 @@
 """Mocked tests for news, fundamentals, economic connectors."""
 from __future__ import annotations
 
-from datetime import date, datetime, UTC
-from unittest.mock import MagicMock, patch
+from datetime import UTC, date, datetime
+from unittest.mock import patch
 
 import pytest
 

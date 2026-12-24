@@ -38,5 +38,17 @@ test-integration:
 ingest:
 	$(PY) scripts/ingest.py $(ARGS)
 
+ingest-incremental:
+	$(PY) scripts/ingest.py --incremental $(ARGS)
+
+migrate:
+	$(PY) -m alembic upgrade head
+
+migrate-new:
+	$(PY) -m alembic revision --autogenerate -m "$(MSG)"
+
+migrate-history:
+	$(PY) -m alembic history --verbose
+
 clean:
 	rm -rf .mypy_cache .ruff_cache .pytest_cache .coverage htmlcov

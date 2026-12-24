@@ -1,7 +1,7 @@
 """PostgreSQL storage for Phase 1 raw tables."""
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from typing import Any
 
 from sqlalchemy import (
@@ -82,6 +82,10 @@ def get_engine() -> Engine:
 
 
 def ensure_tables(engine: Engine) -> None:
+    """DEPRECATED: use openquant.storage.schema.ensure_schema instead.
+
+    Kept for ad-hoc test setup only. Production paths go through Alembic.
+    """
     metadata.create_all(engine)
 
 
@@ -306,3 +310,59 @@ def upsert_economic(engine: Engine, rows: list[dict[str, Any]]) -> int:
     with engine.begin() as conn:
         conn.execute(stmt)
     return len(payload)
+
+
+# --- Incremental ingestion helpers ---
+
+def max_trade_date(engine: Engine, symbol: str) -> date | None:
+    """Latest trade_date stored for a symbol, or None."""
+    from sqlalchemy import func, select
+
+    with engine.connect() as conn:
+        result = conn.execute(
+            select(func.max(raw_prices.c.trade_date)).where(
+                raw_prices.c.symbol == symbol
+            )
+        ).scalar_one_or_none()
+    return result
+
+
+def max_news_published_at(engine: Engine, source: str, symbol: str | None) -> datetime | None:
+    """Latest published_at stored for a (source, symbol)."""
+    from sqlalchemy import func, select
+
+    stmt = select(func.max(raw_news.c.published_at)).where(
+        raw_news.c.source == source
+    )
+    if symbol is not None:
+        stmt = stmt.where(raw_news.c.symbol == symbol)
+    with engine.connect() as conn:
+        result = conn.execute(stmt).scalar_one_or_none()
+    return result
+
+
+def max_economic_date(engine: Engine, series_id: str) -> date | None:
+    """Latest observation_date for a FRED series."""
+    from sqlalchemy import func, select
+
+    with engine.connect() as conn:
+        result = conn.execute(
+            select(func.max(raw_economic.c.observation_date)).where(
+                raw_economic.c.series_id == series_id
+            )
+        ).scalar_one_or_none()
+    return result
+
+
+def has_fundamental_today(engine: Engine, symbol: str, snapshot_date: date) -> bool:
+    """True if a fundamentals snapshot already exists for symbol + date."""
+    from sqlalchemy import select
+
+    with engine.connect() as conn:
+        row = conn.execute(
+            select(raw_fundamentals.c.id).where(
+                raw_fundamentals.c.symbol == symbol,
+                raw_fundamentals.c.snapshot_date == snapshot_date,
+            )
+        ).first()
+    return row is not None
