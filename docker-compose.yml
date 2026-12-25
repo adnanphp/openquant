@@ -101,6 +101,56 @@ services:
       retries: 3
       start_period: 60s
 
+  airflow:
+    build:
+      context: ./docker/airflow
+      dockerfile: Dockerfile
+    container_name: openquant-airflow
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://openquant:change-me@postgres:5432/airflow
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      PYTHONPATH: /opt/airflow/src
+      ALEMBIC_CONFIG: /opt/airflow/alembic.ini
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: openquant
+      POSTGRES_PASSWORD: change-me
+      POSTGRES_DB: openquant
+      MINIO_ENDPOINT: minio:9000
+      MINIO_ACCESS_KEY: minioadmin
+      MINIO_SECRET_KEY: minioadmin
+      REDIS_URL: redis://redis:6379/0
+      FRED_API_KEY: ${FRED_API_KEY:-}
+      FINNHUB_API_KEY: ${FINNHUB_API_KEY:-}
+      ALPHA_VANTAGE_API_KEY: ""
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "false"
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true"
+      AIRFLOW__DAG_PROCESSOR__REFRESH_INTERVAL: "10"
+      AIRFLOW_CONN_SPARK_DEFAULT: "spark://spark-master:7077?deploy-mode=client"
+      JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
+      SPARK_HOME: /home/airflow/.local/lib/python3.12/site-packages/pyspark
+    ports:
+      - "8081:8080"
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./spark_jobs:/opt/airflow/spark_jobs
+      - ./alembic.ini:/opt/airflow/alembic.ini
+      - ./.env:/opt/airflow/.env
+      - ./migrations:/opt/airflow/migrations
+      - ./scripts:/opt/airflow/scripts
+      - ./config:/opt/airflow/config
+      - ./src:/opt/airflow/src
+    command: >
+      bash -c "airflow db migrate &&
+               airflow users create --username admin --password admin
+               --firstname Admin --lastname User --role Admin
+               --email admin@openquant.local || true;
+               exec airflow standalone"
+
 volumes:
   pg_data:
   minio_data:

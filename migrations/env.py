@@ -15,10 +15,13 @@ if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
 # Inject DB URL from Settings (never hard-code in alembic.ini)
+import sqlalchemy as _sa
+
 _s = get_settings()
+_driver = "postgresql+psycopg2" if _sa.__version__.startswith("1.") else "postgresql+psycopg"
 config.set_main_option(
     "sqlalchemy.url",
-    f"postgresql+psycopg://{_s.postgres_user}:{_s.postgres_password}"
+    f"{_driver}://{_s.postgres_user}:{_s.postgres_password}"
     f"@{_s.postgres_host}:{_s.postgres_port}/{_s.postgres_db}",
 )
 

@@ -17,7 +17,22 @@ log = get_logger(__name__)
 
 def ensure_schema(engine: Engine) -> None:
     """Run alembic upgrade head. Idempotent — no-op if already at head."""
-    cfg = Config("alembic.ini")
+    import os
+    from pathlib import Path as _P
+
+    # Resolve alembic.ini from ALembic config env var, the package root,
+    # or the current working directory — whichever is first found.
+    candidates = [
+        os.environ.get("ALEMBIC_CONFIG"),
+        str(_P(__file__).resolve().parents[3] / "alembic.ini"),  # repo root
+        "alembic.ini",
+    ]
+    cfg_path = next((c for c in candidates if c and _P(c).is_file()), None)
+    if cfg_path is None:
+        raise RuntimeError(
+            "alembic.ini not found — mount it into the container or set ALEMBIC_CONFIG"
+        )
+    cfg = Config(cfg_path)
     # env.py injects the URL from Settings; no need to set it here
     with engine.connect() as conn:
         tables = set(inspect(conn).get_table_names())

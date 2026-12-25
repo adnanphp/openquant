@@ -73,9 +73,22 @@ ingestion_runs = Table(
 
 
 def get_engine() -> Engine:
+    """Build a SQLAlchemy engine.
+
+    SQLAlchemy 2.x supports the native psycopg3 dialect
+    (`postgresql+psycopg://`). SQLAlchemy 1.4 (shipped with Airflow 2.9.x)
+    only understands `postgresql+psycopg2://`. Detect the version and pick
+    the matching driver so the same code works in both environments.
+    """
+    import sqlalchemy as _sa
+
     s = get_settings()
+    if _sa.__version__.startswith("1."):
+        driver = "postgresql+psycopg2"
+    else:
+        driver = "postgresql+psycopg"
     url = (
-        f"postgresql+psycopg://{s.postgres_user}:{s.postgres_password}"
+        f"{driver}://{s.postgres_user}:{s.postgres_password}"
         f"@{s.postgres_host}:{s.postgres_port}/{s.postgres_db}"
     )
     return create_engine(url, pool_pre_ping=True)
