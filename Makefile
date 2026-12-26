@@ -117,3 +117,10 @@ superset-init:
 	docker exec openquant-superset superset init
 
 # --- Phase 4: Superset ---
+
+# --- Phase 5: NLP ---
+nlp-run:
+	$(PY) -m openquant.nlp.pipeline $(N)
+
+nlp-run-all:
+	$(PY) -m openquant.nlp.pipeline

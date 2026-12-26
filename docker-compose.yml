@@ -192,7 +192,27 @@ services:
                superset init &&
                superset run -h 0.0.0.0 -p 8088"
 
+  opensearch:
+    image: opensearchproject/opensearch:2.19.1
+    container_name: openquant-opensearch
+    environment:
+      discovery.type: single-node
+      DISABLE_SECURITY_PLUGIN: "true"
+      OPENSEARCH_JAVA_OPTS: "-Xms512m -Xmx512m"
+    ports:
+      - "9200:9200"
+      - "9600:9600"
+    volumes:
+      - opensearch_data:/usr/share/opensearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:9200/_cluster/health | grep -qE '\"status\":\"(green|yellow)\"'"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 40s
+
 volumes:
+  opensearch_data:
   superset_db:
   superset_home:
   pg_data:

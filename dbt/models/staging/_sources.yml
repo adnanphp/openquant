@@ -8,3 +8,8 @@ sources:
       - name: raw_news
       - name: raw_fundamentals
       - name: raw_economic
+
+  - name: nlp
+    schema: public
+    tables:
+      - name: sentiment_scores
