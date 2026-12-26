@@ -20,11 +20,23 @@ FEATURE_COLS = [
 
 
 def chronological_split(df: pl.DataFrame, train_frac: float = 0.7, val_frac: float = 0.15):
-    df = df.sort(["symbol", "trade_date"])
-    n = len(df)
-    train_end = int(n * train_frac)
-    val_end = int(n * (train_frac + val_frac))
-    return df[:train_end], df[train_end:val_end], df[val_end:]
+    """Split by TIME, not by row index.
+
+    Sort by trade_date only (all symbols on the same date stay together),
+    then cut at date boundaries. Zero date overlap between splits.
+    """
+    df = df.sort("trade_date")
+    unique_dates = df["trade_date"].unique().sort().to_list()
+    n_dates = len(unique_dates)
+    train_end_date = unique_dates[int(n_dates * train_frac) - 1]
+    val_end_date = unique_dates[int(n_dates * (train_frac + val_frac)) - 1]
+
+    train = df.filter(pl.col("trade_date") <= train_end_date)
+    val = df.filter(
+        (pl.col("trade_date") > train_end_date) & (pl.col("trade_date") <= val_end_date)
+    )
+    test = df.filter(pl.col("trade_date") > val_end_date)
+    return train, val, test
 
 
 def evaluate_baselines() -> dict:
