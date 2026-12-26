@@ -124,3 +124,13 @@ nlp-run:
 
 nlp-run-all:
 	$(PY) -m openquant.nlp.pipeline
+
+# --- Phase 6: ML ---
+ml-features:
+	$(PY) -m openquant.ml.features
+
+ml-audit:
+	$(PY) -m openquant.ml.leakage_audit
+
+ml-baselines:
+	$(PY) -m openquant.ml.baselines
