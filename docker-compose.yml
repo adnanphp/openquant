@@ -151,7 +151,50 @@ services:
                --email admin@openquant.local || true;
                exec airflow standalone"
 
+  superset-db:
+    image: postgres:15
+    container_name: openquant-superset-db
+    environment:
+      POSTGRES_USER: superset
+      POSTGRES_PASSWORD: superset
+      POSTGRES_DB: superset
+    volumes:
+      - superset_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U superset"]
+      interval: 5s
+      retries: 10
+
+  superset-redis:
+    image: redis:7-alpine
+    container_name: openquant-superset-redis
+
+  superset:
+    image: apache/superset:4.0.0
+    container_name: openquant-superset
+    depends_on:
+      superset-db:
+        condition: service_healthy
+      superset-redis:
+        condition: service_started
+    environment:
+      SUPERSET_SECRET_KEY: "change-me-superset-secret-key-32-chars-min"
+      SUPERSET_CONFIG_PATH: /app/superset_config.py
+    ports:
+      - "8088:8088"
+    volumes:
+      - ./superset/superset_config.py:/app/superset_config.py
+      - superset_home:/app/superset_home
+    command: >
+      bash -c "superset db upgrade &&
+               superset fab create-admin --username admin --firstname Admin
+               --lastname User --email admin@openquant.local --password admin || true &&
+               superset init &&
+               superset run -h 0.0.0.0 -p 8088"
+
 volumes:
+  superset_db:
+  superset_home:
   pg_data:
   minio_data:
   kafka_data:

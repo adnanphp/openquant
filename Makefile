@@ -1,6 +1,6 @@
 .PHONY: help install lint format typecheck test test-unit test-integration clean
 
-PY := .venv/bin/python
+PY := $(CURDIR)/.venv/bin/python
 
 help:
 	@echo "install           - create venv and install deps"
@@ -90,3 +90,30 @@ kafka-consume:
 
 clean:
 	rm -rf .mypy_cache .ruff_cache .pytest_cache .coverage htmlcov
+
+# --- Phase 4: dbt ---
+DBT := $(CURDIR)/.venv/bin/dbt
+
+dbt-debug:
+	$(DBT) debug --project-dir dbt --profiles-dir dbt
+
+dbt-run:
+	$(DBT) run --project-dir dbt --profiles-dir dbt
+
+dbt-test:
+	$(DBT) test --project-dir dbt --profiles-dir dbt
+
+dbt-docs:
+	$(DBT) docs generate --project-dir dbt --profiles-dir dbt
+	$(DBT) docs serve --project-dir dbt --profiles-dir dbt --port 8082
+
+# --- Phase 4: Superset ---
+superset-up:
+	docker compose up -d superset-db superset-redis superset
+
+superset-init:
+	docker exec openquant-superset superset db upgrade
+	docker exec openquant-superset superset fab create-admin --username admin --firstname Admin --lastname User --email admin@openquant.local --password admin
+	docker exec openquant-superset superset init
+
+# --- Phase 4: Superset ---
