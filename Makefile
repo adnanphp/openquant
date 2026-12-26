@@ -134,3 +134,10 @@ ml-audit:
 
 ml-baselines:
 	$(PY) -m openquant.ml.baselines
+
+# --- Phase 7: Backtest ---
+backtest-run:
+	$(PY) scripts/run_backtest.py $(ARGS)
+
+backtest-optimize:
+	$(PY) scripts/run_backtest.py --optimize $(ARGS)
