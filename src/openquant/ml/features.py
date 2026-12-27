@@ -110,13 +110,15 @@ def build_sentiment_features() -> pl.DataFrame:
     from sqlalchemy import text
 
     with engine.connect() as conn:
-        df = pl.read_database(
+        result = conn.execute(
             text(
                 "SELECT symbol, published_at, label, polarity, confidence "
                 "FROM sentiment_scores WHERE symbol IS NOT NULL"
-            ),
-            conn,
+            )
         )
+        rows = result.fetchall()
+        cols = list(result.keys())
+    df = pl.DataFrame([dict(zip(cols, r)) for r in rows])
 
     if df.is_empty():
         return pl.DataFrame()

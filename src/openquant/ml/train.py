@@ -117,7 +117,8 @@ def train_lightgbm(X_train, y_train, X_test, y_test) -> dict:
 
 
 def main() -> int:
-    mlflow.set_tracking_uri("http://localhost:5000")
+    import os
+    mlflow.set_tracking_uri(os.environ.get("MLFLOW_TRACKING_URI", "http://localhost:5000"))
     mlflow.set_experiment(MLFLOW_EXPERIMENT)
 
     X_train, y_train, X_test, y_test = _prepare_data()
