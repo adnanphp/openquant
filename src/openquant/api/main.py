@@ -4,7 +4,7 @@ from __future__ import annotations
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from openquant.api.routers import analytics, auth, backtesting, models, sentiment, stocks
+from openquant.api.routers import analytics, assistant, auth, backtesting, models, sentiment, stocks
 
 app = FastAPI(
     title="OpenQuant API",
@@ -35,6 +35,7 @@ app.include_router(sentiment.router, prefix=API_PREFIX)
 app.include_router(backtesting.router, prefix=API_PREFIX)
 app.include_router(models.router, prefix=API_PREFIX)
 app.include_router(analytics.router, prefix=API_PREFIX)
+app.include_router(assistant.router, prefix=API_PREFIX)
 
 
 @app.on_event("startup")
