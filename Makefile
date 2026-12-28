@@ -141,3 +141,10 @@ backtest-run:
 
 backtest-optimize:
 	$(PY) scripts/run_backtest.py --optimize $(ARGS)
+
+# --- Phase 9: API ---
+api-run:
+	$(PY) -m uvicorn openquant.api.main:app --host 0.0.0.0 --port 8000 --reload
+
+api-test:
+	$(PY) -m pytest tests/api -v

@@ -11,7 +11,7 @@ def ma_crossover_signals(prices: pd.Series, fast: int = 20, slow: int = 50) -> t
     slow_ma = prices.rolling(slow).mean()
     entries = (fast_ma > slow_ma) & (fast_ma.shift(1) <= slow_ma.shift(1))
     exits = (fast_ma < slow_ma) & (fast_ma.shift(1) >= slow_ma.shift(1))
-    return entries.fillna(False), exits.fillna(False)
+    return entries.fillna(False).astype(bool), exits.fillna(False).astype(bool)
 
 
 def rsi_signals(prices: pd.Series, period: int = 14, oversold: int = 30, overbought: int = 70) -> tuple[pd.Series, pd.Series]:
@@ -23,7 +23,7 @@ def rsi_signals(prices: pd.Series, period: int = 14, oversold: int = 30, overbou
     rsi = 100 - 100 / (1 + rs)
     entries = rsi < oversold
     exits = rsi > overbought
-    return entries.fillna(False), exits.fillna(False)
+    return entries.fillna(False).astype(bool), exits.fillna(False).astype(bool)
 
 
 def macd_signals(prices: pd.Series, fast: int = 12, slow: int = 26, signal: int = 9) -> tuple[pd.Series, pd.Series]:
@@ -34,7 +34,7 @@ def macd_signals(prices: pd.Series, fast: int = 12, slow: int = 26, signal: int 
     signal_line = macd.ewm(span=signal).mean()
     entries = (macd > signal_line) & (macd.shift(1) <= signal_line.shift(1))
     exits = (macd < signal_line) & (macd.shift(1) >= signal_line.shift(1))
-    return entries.fillna(False), exits.fillna(False)
+    return entries.fillna(False).astype(bool), exits.fillna(False).astype(bool)
 
 
 def momentum_signals(prices: pd.Series, lookback: int = 20, threshold: float = 0.02) -> tuple[pd.Series, pd.Series]:
@@ -42,7 +42,7 @@ def momentum_signals(prices: pd.Series, lookback: int = 20, threshold: float = 0
     ret = prices.pct_change(lookback)
     entries = ret > threshold
     exits = ret < -threshold
-    return entries.fillna(False), exits.fillna(False)
+    return entries.fillna(False).astype(bool), exits.fillna(False).astype(bool)
 
 
 def mean_reversion_signals(prices: pd.Series, window: int = 20, z_threshold: float = 2.0) -> tuple[pd.Series, pd.Series]:
@@ -52,4 +52,4 @@ def mean_reversion_signals(prices: pd.Series, window: int = 20, z_threshold: flo
     z = (prices - mean) / std
     entries = z < -z_threshold
     exits = z > 0
-    return entries.fillna(False), exits.fillna(False)
+    return entries.fillna(False).astype(bool), exits.fillna(False).astype(bool)

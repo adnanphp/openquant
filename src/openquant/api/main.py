@@ -1,0 +1,62 @@
+"""OpenQuant FastAPI application."""
+from __future__ import annotations
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from openquant.api.routers import analytics, auth, backtesting, models, sentiment, stocks
+
+app = FastAPI(
+    title="OpenQuant API",
+    version="1.0.0",
+    description="Financial intelligence & quantitative analytics platform",
+    docs_url="/docs",
+    redoc_url="/redoc",
+)
+
+from fastapi.responses import JSONResponse
+
+@app.exception_handler(Exception)
+async def _unhandled(request, exc):
+    return JSONResponse(status_code=500, content={"detail": str(exc)})
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # Phase 10: restrict to the Next.js origin
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+API_PREFIX = "/api/v1"
+app.include_router(auth.router, prefix=API_PREFIX)
+app.include_router(stocks.router, prefix=API_PREFIX)
+app.include_router(sentiment.router, prefix=API_PREFIX)
+app.include_router(backtesting.router, prefix=API_PREFIX)
+app.include_router(models.router, prefix=API_PREFIX)
+app.include_router(analytics.router, prefix=API_PREFIX)
+
+
+@app.on_event("startup")
+async def _startup() -> None:
+    """Ensure API auth tables exist on startup."""
+    from openquant.api.auth import metadata
+    from openquant.storage.postgres import get_engine
+    metadata.create_all(get_engine())
+
+
+@app.get("/health", tags=["meta"])
+async def health() -> dict:
+    return {"status": "ok", "service": "openquant-api"}
+
+
+@app.get("/ready", tags=["meta"])
+async def ready() -> dict:
+    from sqlalchemy import text
+    from openquant.storage.postgres import get_engine
+    try:
+        with get_engine().connect() as conn:
+            conn.execute(text("SELECT 1"))
+        return {"status": "ready"}
+    except Exception as exc:
+        return {"status": "not_ready", "detail": str(exc)}
