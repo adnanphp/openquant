@@ -1,14 +1,13 @@
 """Train XGBoost + LightGBM with MLflow tracking and walk-forward validation."""
+
 from __future__ import annotations
 
 import json
-from datetime import datetime, UTC
 
 import mlflow
 import mlflow.lightgbm
 import mlflow.xgboost
 import numpy as np
-import polars as pl
 from sklearn.metrics import accuracy_score, roc_auc_score
 
 from openquant.ml.baselines import FEATURE_COLS, chronological_split
@@ -75,9 +74,7 @@ def train_xgboost(X_train, y_train, X_test, y_test) -> dict:
     model = xgb.XGBClassifier(**params)
     model.fit(X_train, y_train)
 
-    run_id, metrics = _log_and_register(
-        "xgb_baseline", model, X_test, y_test, params, "xgboost"
-    )
+    run_id, metrics = _log_and_register("xgb_baseline", model, X_test, y_test, params, "xgboost")
 
     # Walk-forward validation
     def model_fn():
@@ -104,9 +101,7 @@ def train_lightgbm(X_train, y_train, X_test, y_test) -> dict:
     model = lgb.LGBMClassifier(**params)
     model.fit(X_train, y_train)
 
-    run_id, metrics = _log_and_register(
-        "lgbm_baseline", model, X_test, y_test, params, "lightgbm"
-    )
+    run_id, metrics = _log_and_register("lgbm_baseline", model, X_test, y_test, params, "lightgbm")
 
     def model_fn():
         return lgb.LGBMClassifier(**params)
@@ -118,6 +113,7 @@ def train_lightgbm(X_train, y_train, X_test, y_test) -> dict:
 
 def main() -> int:
     import os
+
     mlflow.set_tracking_uri(os.environ.get("MLFLOW_TRACKING_URI", "http://localhost:5000"))
     mlflow.set_experiment(MLFLOW_EXPERIMENT)
 

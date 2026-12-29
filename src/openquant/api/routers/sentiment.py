@@ -1,4 +1,5 @@
 """Sentiment: per-symbol time series."""
+
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -28,8 +29,12 @@ async def get_sentiment(symbol: str, limit: int = 50, cached=Depends(cache_get))
         raise HTTPException(status_code=404, detail=f"No sentiment for {symbol}")
     return [
         SentimentOut(
-            external_id=r[0], symbol=r[1], published_at=r[2],
-            label=r[3], polarity=r[4], confidence=r[5],
+            external_id=r[0],
+            symbol=r[1],
+            published_at=r[2],
+            label=r[3],
+            polarity=r[4],
+            confidence=r[5],
         )
         for r in rows
     ]

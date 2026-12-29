@@ -5,6 +5,7 @@ from inside the same single-worker process deadlocks (the worker is busy
 running the assistant, so it can't serve the nested request). These tools
 query Postgres / the Gold marts directly instead.
 """
+
 from __future__ import annotations
 
 from sqlalchemy import text
@@ -31,7 +32,8 @@ def get_market_data(symbol: str, limit: int = 5) -> dict:
         "symbol": symbol.upper(),
         "prices": [
             {
-                "symbol": r[0], "trade_date": str(r[1]),
+                "symbol": r[0],
+                "trade_date": str(r[1]),
                 "open": float(r[2]) if r[2] is not None else None,
                 "high": float(r[3]) if r[3] is not None else None,
                 "low": float(r[4]) if r[4] is not None else None,
@@ -61,8 +63,10 @@ def get_sentiment(symbol: str, limit: int = 10) -> dict:
         "symbol": symbol.upper(),
         "sentiment": [
             {
-                "external_id": r[0], "symbol": r[1],
-                "published_at": str(r[2]), "label": r[3],
+                "external_id": r[0],
+                "symbol": r[1],
+                "published_at": str(r[2]),
+                "label": r[3],
                 "polarity": float(r[4]) if r[4] is not None else None,
                 "confidence": float(r[5]) if r[5] is not None else None,
             }
@@ -116,7 +120,8 @@ def get_market_overview() -> dict:
         top = conn.execute(
             text(
                 "SELECT symbol, ret_1d FROM analytics_marts.fact_stock_prices "
-                "WHERE trade_date = (SELECT max(trade_date) FROM analytics_marts.fact_stock_prices) "
+                "WHERE trade_date = "
+                "(SELECT max(trade_date) FROM analytics_marts.fact_stock_prices) "
                 "ORDER BY abs(ret_1d) DESC LIMIT 10"
             )
         ).fetchall()
@@ -125,8 +130,7 @@ def get_market_overview() -> dict:
         ).scalar_one()
     return {
         "top_movers": [
-            {"symbol": r[0], "ret_1d": float(r[1]) if r[1] is not None else None}
-            for r in top
+            {"symbol": r[0], "ret_1d": float(r[1]) if r[1] is not None else None} for r in top
         ],
         "total_price_rows": int(total),
     }

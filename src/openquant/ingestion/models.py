@@ -2,6 +2,7 @@
 
 Every record crossing a module boundary is validated here.
 """
+
 from __future__ import annotations
 
 from datetime import date, datetime

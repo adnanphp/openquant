@@ -4,6 +4,7 @@ In 0.7+, snapshot.dict()["metrics"] is a list of entries with
 metric_name + value (not metric + result). Read by metric name,
 not list position — the old ["metrics"][0]["result"] path is pre-0.7.
 """
+
 from __future__ import annotations
 
 import pandas as pd
@@ -41,9 +42,13 @@ def detect_data_drift(
     cols = columns or DRIFT_COLUMNS
     usable = [c for c in cols if reference[c].notna().any() and current[c].notna().any()]
     if not usable:
-        return {"dataset_drift": False, "share_of_drifted_columns": 0.0,
-                "number_of_columns": 0, "number_of_drifted_columns": 0,
-                "note": "no usable columns"}
+        return {
+            "dataset_drift": False,
+            "share_of_drifted_columns": 0.0,
+            "number_of_columns": 0,
+            "number_of_drifted_columns": 0,
+            "note": "no usable columns",
+        }
     ref = reference[usable].dropna()
     cur = current[usable].dropna()
     if len(ref) > sample_size:

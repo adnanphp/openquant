@@ -2,6 +2,7 @@
 
 Manual rolling split (pandas) — no VBT PRO Splitter dependency.
 """
+
 from __future__ import annotations
 
 import numpy as np
@@ -56,21 +57,24 @@ def walk_forward_ma_crossover(
         if best_params:
             entries, exits = ma_crossover_signals(test_prices, *best_params)
             test_metrics = run_vectorized_backtest(test_prices, entries, exits)
+
             def _as_str(idx_val) -> str:
                 # index values may be datetime.date or datetime.datetime
                 return str(idx_val.date() if hasattr(idx_val, "date") else idx_val)
 
-            fold_results.append({
-                "fold": fold,
-                "train_start": _as_str(train_prices.index[0]),
-                "train_end": _as_str(train_prices.index[-1]),
-                "test_start": _as_str(test_prices.index[0]),
-                "test_end": _as_str(test_prices.index[-1]),
-                "best_params": best_params,
-                "train_sharpe": round(best_sharpe, 4),
-                "test_sharpe": round(test_metrics["sharpe"], 4),
-                "test_return": round(test_metrics["total_return"], 4),
-            })
+            fold_results.append(
+                {
+                    "fold": fold,
+                    "train_start": _as_str(train_prices.index[0]),
+                    "train_end": _as_str(train_prices.index[-1]),
+                    "test_start": _as_str(test_prices.index[0]),
+                    "test_end": _as_str(test_prices.index[-1]),
+                    "best_params": best_params,
+                    "train_sharpe": round(best_sharpe, 4),
+                    "test_sharpe": round(test_metrics["sharpe"], 4),
+                    "test_return": round(test_metrics["total_return"], 4),
+                }
+            )
 
         start += step
 

@@ -9,6 +9,7 @@ Series IDs (the canonical FRED IDs for the roadmap indicators):
 
 FRED free tier: ~120 req/min [citation:11].
 """
+
 from __future__ import annotations
 
 from datetime import date
@@ -63,6 +64,7 @@ class FredEconomicConnector(BaseConnector):
         observations: list[dict[str, Any]] = []
         with httpx.Client(timeout=30.0) as client:
             for sid in self.series_ids:
+
                 def _get(series_id: str = sid) -> dict[str, Any]:
                     r = client.get(
                         f"{FRED_BASE}/series/observations",

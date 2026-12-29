@@ -3,6 +3,7 @@
 In Phase 1, Alembic owns the schema. `ensure_schema()` verifies the DB is at
 the expected head revision; it never uses metadata.create_all.
 """
+
 from __future__ import annotations
 
 from alembic import command

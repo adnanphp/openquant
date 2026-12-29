@@ -1,4 +1,5 @@
 """OpenSearch index: full-text + kNN vector over news articles."""
+
 from __future__ import annotations
 
 from opensearchpy import OpenSearch, helpers

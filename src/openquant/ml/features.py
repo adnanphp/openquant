@@ -8,10 +8,10 @@ Every feature row carries:
 
 The target is always y_{t+1}: the next trading day's return direction.
 """
+
 from __future__ import annotations
 
 import io
-from datetime import date, datetime, timedelta, UTC
 
 import polars as pl
 
@@ -61,8 +61,15 @@ def build_price_features() -> pl.DataFrame:
     # RSI (14-period) — approximate with rolling mean of gains/losses
     df = df.with_columns(
         [
-            pl.col("ret_1d").clip(lower_bound=0).rolling_mean(window_size=14).over("symbol").alias("avg_gain"),
-            (-pl.col("ret_1d").clip(upper_bound=0)).rolling_mean(window_size=14).over("symbol").alias("avg_loss"),
+            pl.col("ret_1d")
+            .clip(lower_bound=0)
+            .rolling_mean(window_size=14)
+            .over("symbol")
+            .alias("avg_gain"),
+            (-pl.col("ret_1d").clip(upper_bound=0))
+            .rolling_mean(window_size=14)
+            .over("symbol")
+            .alias("avg_loss"),
         ]
     )
     df = df.with_columns(
@@ -88,12 +95,16 @@ def build_price_features() -> pl.DataFrame:
 
     # available_at = close of trade_date (end of day)
     df = df.with_columns(
-        (pl.col("trade_date").cast(pl.Datetime("us", "UTC")) + pl.duration(hours=21)).alias("available_at")
+        (pl.col("trade_date").cast(pl.Datetime("us", "UTC")) + pl.duration(hours=21)).alias(
+            "available_at"
+        )
     )
 
     # Target: next day's direction (1 = up, 0 = down)
     df = df.with_columns(
-        (pl.col("close").shift(-1).over("symbol") > pl.col("close")).cast(pl.Int8).alias("target_up")
+        (pl.col("close").shift(-1).over("symbol") > pl.col("close"))
+        .cast(pl.Int8)
+        .alias("target_up")
     )
 
     return df
@@ -118,7 +129,7 @@ def build_sentiment_features() -> pl.DataFrame:
         )
         rows = result.fetchall()
         cols = list(result.keys())
-    df = pl.DataFrame([dict(zip(cols, r)) for r in rows])
+    df = pl.DataFrame([dict(zip(cols, r, strict=False)) for r in rows])
 
     if df.is_empty():
         return pl.DataFrame()
@@ -140,7 +151,9 @@ def build_sentiment_features() -> pl.DataFrame:
 
     # available_at = end of trade_date (23:59 UTC)
     agg = agg.with_columns(
-        (pl.col("trade_date").cast(pl.Datetime("us", "UTC")) + pl.duration(hours=23, minutes=59)).alias("available_at")
+        (
+            pl.col("trade_date").cast(pl.Datetime("us", "UTC")) + pl.duration(hours=23, minutes=59)
+        ).alias("available_at")
     )
 
     return agg
@@ -171,7 +184,16 @@ def build_feature_matrix() -> pl.DataFrame:
 
 def save_features(df: pl.DataFrame) -> None:
     """Write the feature matrix to Postgres (ml_features table)."""
-    from sqlalchemy import BigInteger, Column, Date, DateTime, Float, MetaData, String, Table, UniqueConstraint, create_engine
+    from sqlalchemy import (
+        BigInteger,
+        Column,
+        Date,
+        DateTime,
+        Float,
+        MetaData,
+        String,
+        Table,
+    )
     from sqlalchemy.dialects.postgresql import insert
 
     metadata = MetaData()
@@ -203,11 +225,24 @@ def save_features(df: pl.DataFrame) -> None:
     metadata.create_all(engine)
 
     cols = [
-        "symbol", "trade_date", "available_at",
-        "ret_1d", "ret_5d", "ret_20d", "vol_20d",
-        "sma_20", "sma_50", "rsi_14", "macd", "volume_zscore",
-        "sentiment_mean", "sentiment_std", "sentiment_count",
-        "sentiment_positive_ratio", "sentiment_negative_ratio", "target_up",
+        "symbol",
+        "trade_date",
+        "available_at",
+        "ret_1d",
+        "ret_5d",
+        "ret_20d",
+        "vol_20d",
+        "sma_20",
+        "sma_50",
+        "rsi_14",
+        "macd",
+        "volume_zscore",
+        "sentiment_mean",
+        "sentiment_std",
+        "sentiment_count",
+        "sentiment_positive_ratio",
+        "sentiment_negative_ratio",
+        "target_up",
     ]
     # Build plain-python payload: dates as date, datetimes as datetime, numbers as float/int
     payload = []
@@ -225,12 +260,24 @@ def save_features(df: pl.DataFrame) -> None:
                 "sma_50": float(row["sma_50"]) if row["sma_50"] is not None else None,
                 "rsi_14": float(row["rsi_14"]) if row["rsi_14"] is not None else None,
                 "macd": float(row["macd"]) if row["macd"] is not None else None,
-                "volume_zscore": float(row["volume_zscore"]) if row["volume_zscore"] is not None else None,
-                "sentiment_mean": float(row["sentiment_mean"]) if row["sentiment_mean"] is not None else None,
-                "sentiment_std": float(row["sentiment_std"]) if row["sentiment_std"] is not None else None,
-                "sentiment_count": int(row["sentiment_count"]) if row["sentiment_count"] is not None else None,
-                "sentiment_positive_ratio": float(row["sentiment_positive_ratio"]) if row["sentiment_positive_ratio"] is not None else None,
-                "sentiment_negative_ratio": float(row["sentiment_negative_ratio"]) if row["sentiment_negative_ratio"] is not None else None,
+                "volume_zscore": float(row["volume_zscore"])
+                if row["volume_zscore"] is not None
+                else None,
+                "sentiment_mean": float(row["sentiment_mean"])
+                if row["sentiment_mean"] is not None
+                else None,
+                "sentiment_std": float(row["sentiment_std"])
+                if row["sentiment_std"] is not None
+                else None,
+                "sentiment_count": int(row["sentiment_count"])
+                if row["sentiment_count"] is not None
+                else None,
+                "sentiment_positive_ratio": float(row["sentiment_positive_ratio"])
+                if row["sentiment_positive_ratio"] is not None
+                else None,
+                "sentiment_negative_ratio": float(row["sentiment_negative_ratio"])
+                if row["sentiment_negative_ratio"] is not None
+                else None,
                 "target_up": int(row["target_up"]) if row["target_up"] is not None else None,
             }
         )

@@ -1,8 +1,9 @@
 """Consume market-prices from Kafka, write to Postgres streaming_prices."""
+
 from __future__ import annotations
 
 import json
-from datetime import datetime, UTC
+from datetime import UTC, datetime
 
 from kafka import KafkaConsumer
 from sqlalchemy import (
@@ -79,9 +80,7 @@ def run_consumer(max_messages: int | None = None) -> int:
                 kafka_offset=msg.offset,
                 consumed_at=now,
             )
-            stmt = stmt.on_conflict_do_nothing(
-                index_elements=["symbol", "trade_date"]
-            )
+            stmt = stmt.on_conflict_do_nothing(index_elements=["symbol", "trade_date"])
             with engine.begin() as conn:
                 conn.execute(stmt)
             count += 1

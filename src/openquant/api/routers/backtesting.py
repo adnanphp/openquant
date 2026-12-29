@@ -1,6 +1,8 @@
 """Backtesting: run strategies against the Gold marts."""
+
 from __future__ import annotations
 
+import pandas as pd
 from fastapi import APIRouter, HTTPException
 from sqlalchemy import text
 
@@ -9,7 +11,6 @@ from openquant.api.observability import backtest_runs_total
 from openquant.api.schemas import BacktestRequest, BacktestResult
 from openquant.backtest.engine import run_vectorized_backtest
 from openquant.backtest.strategies import ma_crossover_signals
-import pandas as pd
 
 router = APIRouter(prefix="/backtesting", tags=["backtesting"])
 

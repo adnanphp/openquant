@@ -2,6 +2,7 @@
 
 A model that doesn't beat these out-of-sample is not a signal.
 """
+
 from __future__ import annotations
 
 import polars as pl
@@ -12,10 +13,20 @@ from openquant.shared.logging import get_logger
 log = get_logger(__name__)
 
 FEATURE_COLS = [
-    "ret_1d", "ret_5d", "ret_20d", "vol_20d",
-    "sma_20", "sma_50", "rsi_14", "macd", "volume_zscore",
-    "sentiment_mean", "sentiment_std", "sentiment_count",
-    "sentiment_positive_ratio", "sentiment_negative_ratio",
+    "ret_1d",
+    "ret_5d",
+    "ret_20d",
+    "vol_20d",
+    "sma_20",
+    "sma_50",
+    "rsi_14",
+    "macd",
+    "volume_zscore",
+    "sentiment_mean",
+    "sentiment_std",
+    "sentiment_count",
+    "sentiment_positive_ratio",
+    "sentiment_negative_ratio",
 ]
 
 

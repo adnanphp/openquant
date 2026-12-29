@@ -1,4 +1,5 @@
 """Assistant endpoint: RAG + tool-calling research assistant."""
+
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException

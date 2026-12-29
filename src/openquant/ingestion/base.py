@@ -3,6 +3,7 @@
 All connectors inherit from BaseConnector and implement fetch().
 Retry logic handles Yahoo's undocumented, IP-based rate limits.
 """
+
 from __future__ import annotations
 
 import random

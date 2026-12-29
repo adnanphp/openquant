@@ -3,6 +3,7 @@
 Four states on daily returns: Bull / Bear / Sideways / High-Volatility.
 Parameters via Baum-Welch EM (hmmlearn).
 """
+
 from __future__ import annotations
 
 import numpy as np
@@ -74,8 +75,6 @@ def detect_regimes(df: pl.DataFrame, symbol: str) -> pl.DataFrame:
     mapping = map_states_to_labels(model)
     labels = [mapping[int(s)] for s in states]
 
-    out = df.drop_nulls(subset=["ret_1d"]).with_columns(
-        pl.Series("regime", labels)
-    )
+    out = df.drop_nulls(subset=["ret_1d"]).with_columns(pl.Series("regime", labels))
     log.info("regimes_detected", symbol=symbol, states=mapping)
     return out

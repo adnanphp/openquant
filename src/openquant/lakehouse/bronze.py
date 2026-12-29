@@ -3,6 +3,7 @@
 Bronze preserves the original ingested shape — no cleaning, no type
 coercion beyond what Polars needs to write Parquet.
 """
+
 from __future__ import annotations
 
 import io
@@ -66,8 +67,7 @@ def export_raw_economic_to_bronze() -> int:
     with engine.connect() as conn:
         df = pl.read_database(
             text(
-                "SELECT series_id, observation_date, value, source, ingested_at "
-                "FROM raw_economic"
+                "SELECT series_id, observation_date, value, source, ingested_at FROM raw_economic"
             ),
             conn,
         )

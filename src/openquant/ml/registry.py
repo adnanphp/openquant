@@ -5,9 +5,9 @@ A model version is promoted from Staging to Production only if:
   2. Walk-forward AUC >= 0.54 (the honest-ML threshold)
   3. Beats the majority-class baseline out-of-sample
 """
+
 from __future__ import annotations
 
-import mlflow
 from mlflow.tracking import MlflowClient
 
 from openquant.shared.logging import get_logger
@@ -34,10 +34,10 @@ def promote_if_gate_passes(
     client = MlflowClient()
 
     # Ensure the registered model exists (create_model_version requires it)
-    try:
+    import contextlib
+
+    with contextlib.suppress(Exception):
         client.create_registered_model(model_name)
-    except Exception:
-        pass  # already exists
 
     # Create the model version in Staging
     mv = client.create_model_version(
@@ -56,9 +56,7 @@ def promote_if_gate_passes(
     if not leakage_audit_passed:
         failures.append("leakage_audit_failed")
     if walk_forward_auc < PROMOTION_AUC_THRESHOLD:
-        failures.append(
-            f"walk_forward_auc={walk_forward_auc:.4f} < {PROMOTION_AUC_THRESHOLD}"
-        )
+        failures.append(f"walk_forward_auc={walk_forward_auc:.4f} < {PROMOTION_AUC_THRESHOLD}")
     if test_accuracy <= MAJORITY_BASELINE_ACCURACY:
         failures.append(
             f"test_accuracy={test_accuracy:.4f} <= majority={MAJORITY_BASELINE_ACCURACY}"

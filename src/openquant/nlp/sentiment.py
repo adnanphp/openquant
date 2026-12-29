@@ -1,4 +1,5 @@
 """FinBERT sentiment scoring for financial news."""
+
 from __future__ import annotations
 
 import torch
@@ -17,9 +18,7 @@ class FinBERTSentiment:
         self.cfg = cfg or NLPConfig()
         log.info("loading_finbert", model=self.cfg.finbert_model)
         self.tokenizer = AutoTokenizer.from_pretrained(self.cfg.finbert_model)
-        self.model = AutoModelForSequenceClassification.from_pretrained(
-            self.cfg.finbert_model
-        )
+        self.model = AutoModelForSequenceClassification.from_pretrained(self.cfg.finbert_model)
         self.model.eval()
 
     def score(self, text: str) -> dict[str, float | str]:

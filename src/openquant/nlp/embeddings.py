@@ -1,4 +1,5 @@
 """Sentence embeddings for OpenSearch kNN."""
+
 from __future__ import annotations
 
 from sentence_transformers import SentenceTransformer

@@ -1,4 +1,5 @@
 """Prometheus metrics + OpenTelemetry tracing for the FastAPI app."""
+
 from __future__ import annotations
 
 import os
@@ -110,11 +111,13 @@ def setup_tracing(app) -> None:
     from opentelemetry.sdk.trace import TracerProvider
     from opentelemetry.sdk.trace.export import BatchSpanProcessor
 
-    resource = Resource.create({
-        "service.name": os.environ.get("OTEL_SERVICE_NAME", "openquant-api"),
-        "service.version": "1.0.0",
-        "deployment.environment": os.environ.get("OPENQUANT_ENV", "dev"),
-    })
+    resource = Resource.create(
+        {
+            "service.name": os.environ.get("OTEL_SERVICE_NAME", "openquant-api"),
+            "service.version": "1.0.0",
+            "deployment.environment": os.environ.get("OPENQUANT_ENV", "dev"),
+        }
+    )
     provider = TracerProvider(resource=resource)
     provider.add_span_processor(
         BatchSpanProcessor(OTLPSpanExporter(endpoint=f"{endpoint}/v1/traces"))

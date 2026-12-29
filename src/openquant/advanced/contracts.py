@@ -1,7 +1,8 @@
 """Data contracts for the Gold marts: schema + freshness + owner."""
+
 from __future__ import annotations
 
-from datetime import datetime, timedelta, UTC
+from datetime import UTC, datetime, timedelta
 
 import polars as pl
 
@@ -47,7 +48,11 @@ def validate_contract(df: pl.DataFrame, table_name: str) -> dict:
     if "available_at" in df.columns and len(df) > 0:
         latest = df["available_at"].max()
         if isinstance(latest, datetime):
-            age = datetime.now(UTC) - latest.replace(tzinfo=UTC) if latest.tzinfo is None else datetime.now(UTC) - latest
+            age = (
+                datetime.now(UTC) - latest.replace(tzinfo=UTC)
+                if latest.tzinfo is None
+                else datetime.now(UTC) - latest
+            )
             if age > timedelta(hours=contract["freshness_hours"]):
                 errors.append(f"stale: latest available_at is {age} old")
 

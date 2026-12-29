@@ -100,17 +100,19 @@ target-version = "py311"
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
 
+[tool.ruff.lint.per-file-ignores]
+# FastAPI Depends() in function defaults is the framework pattern
+"src/openquant/api/**" = ["B008", "E501"]
+# Tests have long assertion/parametrize strings
+"tests/**" = ["E501"]
+
+
 [tool.mypy]
 python_version = "3.11"
 strict = true
 files = ["src/openquant"]
 ignore_missing_imports = true
 
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-addopts = "-q --cov=openquant --cov-report=term-missing"
-asyncio_mode = "auto"
-asyncio_default_fixture_loop_scope = "function"
 
 [tool.coverage.run]
 source = ["src/openquant"]

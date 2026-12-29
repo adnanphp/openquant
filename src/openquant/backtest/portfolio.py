@@ -1,4 +1,5 @@
 """Portfolio optimization: mean-variance, min-vol, max-Sharpe, risk-parity."""
+
 from __future__ import annotations
 
 import pandas as pd
@@ -25,14 +26,15 @@ def optimize_portfolio(
     ef = EfficientFrontier(mu, S)
 
     if method == "max_sharpe":
-        weights = ef.max_sharpe()
+        ef.max_sharpe()
     elif method == "min_volatility":
-        weights = ef.min_volatility()
+        ef.min_volatility()
     elif method == "efficient_risk":
-        weights = ef.efficient_risk(target_volatility=0.15)
+        ef.efficient_risk(target_volatility=0.15)
     elif method == "risk_parity":
         from pypfopt import RiskParity
-        weights = RiskParity(mu, S).min_volatility()
+
+        RiskParity(mu, S).min_volatility()
     else:
         raise ValueError(f"Unknown method: {method}")
 

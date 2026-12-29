@@ -1,11 +1,13 @@
 """Trading strategies: MA crossover, RSI, MACD, momentum, mean-reversion, sentiment, ML."""
+
 from __future__ import annotations
 
-import numpy as np
 import pandas as pd
 
 
-def ma_crossover_signals(prices: pd.Series, fast: int = 20, slow: int = 50) -> tuple[pd.Series, pd.Series]:
+def ma_crossover_signals(
+    prices: pd.Series, fast: int = 20, slow: int = 50
+) -> tuple[pd.Series, pd.Series]:
     """Moving average crossover: enter when fast > slow, exit when fast < slow."""
     fast_ma = prices.rolling(fast).mean()
     slow_ma = prices.rolling(slow).mean()
@@ -14,7 +16,9 @@ def ma_crossover_signals(prices: pd.Series, fast: int = 20, slow: int = 50) -> t
     return entries.fillna(False).astype(bool), exits.fillna(False).astype(bool)
 
 
-def rsi_signals(prices: pd.Series, period: int = 14, oversold: int = 30, overbought: int = 70) -> tuple[pd.Series, pd.Series]:
+def rsi_signals(
+    prices: pd.Series, period: int = 14, oversold: int = 30, overbought: int = 70
+) -> tuple[pd.Series, pd.Series]:
     """RSI strategy: enter when RSI < oversold, exit when RSI > overbought."""
     delta = prices.diff()
     gain = delta.clip(lower=0).rolling(period).mean()
@@ -26,7 +30,9 @@ def rsi_signals(prices: pd.Series, period: int = 14, oversold: int = 30, overbou
     return entries.fillna(False).astype(bool), exits.fillna(False).astype(bool)
 
 
-def macd_signals(prices: pd.Series, fast: int = 12, slow: int = 26, signal: int = 9) -> tuple[pd.Series, pd.Series]:
+def macd_signals(
+    prices: pd.Series, fast: int = 12, slow: int = 26, signal: int = 9
+) -> tuple[pd.Series, pd.Series]:
     """MACD crossover: enter when MACD > signal, exit when MACD < signal."""
     ema_fast = prices.ewm(span=fast).mean()
     ema_slow = prices.ewm(span=slow).mean()
@@ -37,7 +43,9 @@ def macd_signals(prices: pd.Series, fast: int = 12, slow: int = 26, signal: int 
     return entries.fillna(False).astype(bool), exits.fillna(False).astype(bool)
 
 
-def momentum_signals(prices: pd.Series, lookback: int = 20, threshold: float = 0.02) -> tuple[pd.Series, pd.Series]:
+def momentum_signals(
+    prices: pd.Series, lookback: int = 20, threshold: float = 0.02
+) -> tuple[pd.Series, pd.Series]:
     """Momentum: enter when return over lookback > threshold, exit when < -threshold."""
     ret = prices.pct_change(lookback)
     entries = ret > threshold
@@ -45,7 +53,9 @@ def momentum_signals(prices: pd.Series, lookback: int = 20, threshold: float = 0
     return entries.fillna(False).astype(bool), exits.fillna(False).astype(bool)
 
 
-def mean_reversion_signals(prices: pd.Series, window: int = 20, z_threshold: float = 2.0) -> tuple[pd.Series, pd.Series]:
+def mean_reversion_signals(
+    prices: pd.Series, window: int = 20, z_threshold: float = 2.0
+) -> tuple[pd.Series, pd.Series]:
     """Mean reversion: enter when price < mean - z*std, exit when price > mean."""
     mean = prices.rolling(window).mean()
     std = prices.rolling(window).std()

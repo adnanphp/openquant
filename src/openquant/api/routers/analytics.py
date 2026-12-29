@@ -1,4 +1,5 @@
 """Analytics: market overview aggregates."""
+
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends
@@ -26,6 +27,8 @@ async def market_overview(cached=Depends(cache_get)):
             text("SELECT count(*) FROM analytics_marts.fact_stock_prices")
         ).scalar_one()
     return {
-        "top_movers": [{"symbol": r[0], "ret_1d": float(r[1]) if r[1] else None} for r in top_movers],
+        "top_movers": [
+            {"symbol": r[0], "ret_1d": float(r[1]) if r[1] else None} for r in top_movers
+        ],
         "total_price_rows": int(total_rows),
     }

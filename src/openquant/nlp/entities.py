@@ -1,4 +1,5 @@
 """Financial entity extraction and ticker identification."""
+
 from __future__ import annotations
 
 import spacy

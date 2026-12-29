@@ -6,6 +6,7 @@ CRITICAL: yfinance defaults changed in Dec 2024.
 We pass both explicitly so results never depend on the installed version.
 See ADR-0008.
 """
+
 from __future__ import annotations
 
 from datetime import date
@@ -46,11 +47,11 @@ class YFinanceMarketConnector(BaseConnector):
                 start=start_s,
                 end=end_s,
                 interval="1d",
-                auto_adjust=self.auto_adjust,   # explicit — do NOT rely on default
-                multi_level_index=False,        # flat columns even for 1 ticker
+                auto_adjust=self.auto_adjust,  # explicit — do NOT rely on default
+                multi_level_index=False,  # flat columns even for 1 ticker
                 threads=self.threads,
                 progress=False,
-                actions=True,                   # include Dividends + Stock Splits
+                actions=True,  # include Dividends + Stock Splits
             )
 
         df = retry_with_backoff(_download, label="yf.download")
@@ -60,9 +61,7 @@ class YFinanceMarketConnector(BaseConnector):
 
         return self._rows_from_frame(df, symbols)
 
-    def _rows_from_frame(
-        self, df: pd.DataFrame, symbols: list[str]
-    ) -> list[dict[str, Any]]:
+    def _rows_from_frame(self, df: pd.DataFrame, symbols: list[str]) -> list[dict[str, Any]]:
         """Flatten yfinance DataFrame into raw row dicts.
 
         With multi_level_index=False and multiple tickers, yfinance returns
@@ -109,6 +108,7 @@ class YFinanceMarketConnector(BaseConnector):
         """Fetch splits and dividends for each symbol via Ticker.actions."""
         actions: list[dict[str, Any]] = []
         for sym in symbols:
+
             def _get(s: str = sym) -> pd.DataFrame:
                 return yf.Ticker(s).actions
 

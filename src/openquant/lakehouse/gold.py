@@ -5,6 +5,7 @@ DataFrames. Delta gives ACID writes, schema enforcement and time travel.
 Tables are written locally under data/gold/ (Phase 2 does not need
 MinIO-hosted Delta yet; that is a Phase 3 concern).
 """
+
 from __future__ import annotations
 
 import polars as pl

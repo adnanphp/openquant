@@ -2,6 +2,7 @@
 
 Outputs Parquet back to MinIO under openquant-silver/.
 """
+
 from __future__ import annotations
 
 import io

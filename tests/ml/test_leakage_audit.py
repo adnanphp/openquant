@@ -6,6 +6,7 @@ These are the tests that prove the Phase 6-8 discipline:
   - baselines computed
   - promotion gate blocks the honest model
 """
+
 from __future__ import annotations
 
 import pytest

@@ -1,4 +1,5 @@
 """ML tests: feature engineering invariants."""
+
 from __future__ import annotations
 
 import pytest

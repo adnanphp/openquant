@@ -1,9 +1,9 @@
 """Replay Silver prices from MinIO into Kafka topic market-prices."""
+
 from __future__ import annotations
 
 import io
 import json
-from datetime import date
 
 import polars as pl
 from kafka import KafkaProducer

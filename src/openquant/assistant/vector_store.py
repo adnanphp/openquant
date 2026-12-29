@@ -1,4 +1,5 @@
 """pgvector store: document chunks + embeddings for RAG retrieval."""
+
 from __future__ import annotations
 
 from pgvector.psycopg import register_vector
@@ -52,9 +53,8 @@ def _pgvector_conn(cfg: AssistantSettings):
 
 def ensure_schema() -> None:
     cfg = get_assistant_settings()
-    with _pgvector_conn(cfg) as conn:
-        with conn.cursor() as cur:
-            cur.execute(SCHEMA_SQL)
+    with _pgvector_conn(cfg) as conn, conn.cursor() as cur:
+        cur.execute(SCHEMA_SQL)
     log.info("pgvector_schema_ensured")
 
 
@@ -100,9 +100,15 @@ def index_documents(docs: list[dict]) -> int:
                     ON CONFLICT (source_type, source_id, content_hash) DO NOTHING
                     """,
                     (
-                        doc["source_type"], doc["source_id"], doc.get("symbol"),
-                        doc.get("title"), chunk, doc.get("source_url"),
-                        doc.get("published_at"), h, emb,
+                        doc["source_type"],
+                        doc["source_id"],
+                        doc.get("symbol"),
+                        doc.get("title"),
+                        chunk,
+                        doc.get("source_url"),
+                        doc.get("published_at"),
+                        h,
+                        emb,
                     ),
                 )
                 inserted += cur.rowcount or 0
@@ -147,11 +153,18 @@ def semantic_search(query: str, top_k: int | None = None, symbol: str | None = N
 
     results = []
     for r in rows:
-        results.append({
-            "id": r[0], "source_type": r[1], "source_id": r[2], "symbol": r[3],
-            "title": r[4], "content": r[5], "source_url": r[6],
-            "published_at": r[7].isoformat() if r[7] else None,
-            "score": float(r[8]),
-        })
+        results.append(
+            {
+                "id": r[0],
+                "source_type": r[1],
+                "source_id": r[2],
+                "symbol": r[3],
+                "title": r[4],
+                "content": r[5],
+                "source_url": r[6],
+                "published_at": r[7].isoformat() if r[7] else None,
+                "score": float(r[8]),
+            }
+        )
     log.info("semantic_search", query=query[:60], results=len(results))
     return results

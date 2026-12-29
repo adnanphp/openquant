@@ -3,10 +3,10 @@
 Key principle: a shuffled KFold inflates accuracy by ~3.2 percentage points
 on financial data (Lecture 3 §3). Walk-forward + purging is mandatory.
 """
+
 from __future__ import annotations
 
 import numpy as np
-import polars as pl
 from sklearn.model_selection import TimeSeriesSplit
 
 from openquant.shared.logging import get_logger

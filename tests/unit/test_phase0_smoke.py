@@ -1,4 +1,5 @@
 """Phase 0 smoke tests: package imports, protocols exist, config loads."""
+
 from __future__ import annotations
 
 import openquant

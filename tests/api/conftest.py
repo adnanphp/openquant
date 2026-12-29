@@ -1,11 +1,12 @@
 """Shared fixtures for API tests: TestClient with auth override."""
+
 from __future__ import annotations
 
 import pytest
 from fastapi.testclient import TestClient
 
-from openquant.api.main import app
 from openquant.api.auth import get_current_user
+from openquant.api.main import app
 
 
 def _override_user() -> dict:

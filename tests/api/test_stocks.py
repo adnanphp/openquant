@@ -1,4 +1,5 @@
 """API route tests: stocks, prices, sentiment, analytics."""
+
 from __future__ import annotations
 
 import pytest

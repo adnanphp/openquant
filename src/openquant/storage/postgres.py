@@ -1,4 +1,5 @@
 """PostgreSQL storage for Phase 1 raw tables."""
+
 from __future__ import annotations
 
 from datetime import UTC, date, datetime
@@ -54,9 +55,7 @@ raw_corporate_actions = Table(
     Column("value", Numeric(18, 6), nullable=False),
     Column("source", String(32), nullable=False, server_default="yfinance"),
     Column("ingested_at", DateTime(timezone=True), nullable=False),
-    UniqueConstraint(
-        "symbol", "action_date", "action_type", name="uq_corp_action"
-    ),
+    UniqueConstraint("symbol", "action_date", "action_type", name="uq_corp_action"),
 )
 
 ingestion_runs = Table(
@@ -83,10 +82,7 @@ def get_engine() -> Engine:
     import sqlalchemy as _sa
 
     s = get_settings()
-    if _sa.__version__.startswith("1."):
-        driver = "postgresql+psycopg2"
-    else:
-        driver = "postgresql+psycopg"
+    driver = "postgresql+psycopg2" if _sa.__version__.startswith("1.") else "postgresql+psycopg"
     url = (
         f"{driver}://{s.postgres_user}:{s.postgres_password}"
         f"@{s.postgres_host}:{s.postgres_port}/{s.postgres_db}"
@@ -181,9 +177,7 @@ def record_run_start(engine: Engine, connector: str) -> int:
         return int(pk[0])
 
 
-def record_run_finish(
-    engine: Engine, run_id: int, *, rows: int, error: str | None = None
-) -> None:
+def record_run_finish(engine: Engine, run_id: int, *, rows: int, error: str | None = None) -> None:
     with engine.begin() as conn:
         conn.execute(
             ingestion_runs.update()
@@ -327,15 +321,14 @@ def upsert_economic(engine: Engine, rows: list[dict[str, Any]]) -> int:
 
 # --- Incremental ingestion helpers ---
 
+
 def max_trade_date(engine: Engine, symbol: str) -> date | None:
     """Latest trade_date stored for a symbol, or None."""
     from sqlalchemy import func, select
 
     with engine.connect() as conn:
         result = conn.execute(
-            select(func.max(raw_prices.c.trade_date)).where(
-                raw_prices.c.symbol == symbol
-            )
+            select(func.max(raw_prices.c.trade_date)).where(raw_prices.c.symbol == symbol)
         ).scalar_one_or_none()
     return result
 
@@ -344,9 +337,7 @@ def max_news_published_at(engine: Engine, source: str, symbol: str | None) -> da
     """Latest published_at stored for a (source, symbol)."""
     from sqlalchemy import func, select
 
-    stmt = select(func.max(raw_news.c.published_at)).where(
-        raw_news.c.source == source
-    )
+    stmt = select(func.max(raw_news.c.published_at)).where(raw_news.c.source == source)
     if symbol is not None:
         stmt = stmt.where(raw_news.c.symbol == symbol)
     with engine.connect() as conn:

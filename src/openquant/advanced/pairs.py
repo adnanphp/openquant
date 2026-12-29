@@ -3,6 +3,7 @@
 Simplified from the conditional factor model approach: find cointegrated
 pairs, trade the spread when the z-score exceeds a threshold.
 """
+
 from __future__ import annotations
 
 import numpy as np
@@ -51,8 +52,8 @@ def pairs_backtest(
     """Backtest a simple z-score pairs strategy on (a, b)."""
     z = spread_zscore(prices, a, b, window).dropna()
     position = pd.Series(0.0, index=z.index)
-    position[z > entry_z] = -1.0   # short spread (short a, long b)
-    position[z < -entry_z] = 1.0   # long spread (long a, short b)
+    position[z > entry_z] = -1.0  # short spread (short a, long b)
+    position[z < -entry_z] = 1.0  # long spread (long a, short b)
     position[z.abs() < exit_z] = 0.0
     position = position.ffill().fillna(0.0)
 
@@ -61,7 +62,9 @@ def pairs_backtest(
     strat_ret = position.shift(1) * spread_ret
     strat_ret = strat_ret.dropna()
 
-    sharpe = float(strat_ret.mean() / strat_ret.std() * np.sqrt(252)) if strat_ret.std() > 0 else 0.0
+    sharpe = (
+        float(strat_ret.mean() / strat_ret.std() * np.sqrt(252)) if strat_ret.std() > 0 else 0.0
+    )
     total = float((1 + strat_ret).prod() - 1)
     return {
         "pair": f"{a}/{b}",

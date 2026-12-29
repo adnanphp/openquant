@@ -1,4 +1,5 @@
 """Mocked tests for news, fundamentals, economic connectors."""
+
 from __future__ import annotations
 
 from datetime import UTC, date, datetime
@@ -14,6 +15,7 @@ def test_finnhub_requires_key(monkeypatch) -> None:
     monkeypatch.setenv("FINNHUB_API_KEY", "")
     # Settings is cached; clear so the empty key is picked up
     from openquant.shared.config import get_settings
+
     get_settings.cache_clear()
     c = FinnhubNewsConnector()
     with pytest.raises(ValueError, match="FINNHUB_API_KEY"):
@@ -23,6 +25,7 @@ def test_finnhub_requires_key(monkeypatch) -> None:
 def test_fred_requires_key(monkeypatch) -> None:
     monkeypatch.setenv("FRED_API_KEY", "")
     from openquant.shared.config import get_settings
+
     get_settings.cache_clear()
     c = FredEconomicConnector()
     with pytest.raises(ValueError, match="FRED_API_KEY"):
@@ -32,6 +35,7 @@ def test_fred_requires_key(monkeypatch) -> None:
 def test_finnhub_parses_articles(monkeypatch) -> None:
     monkeypatch.setenv("FINNHUB_API_KEY", "test-key")
     from openquant.shared.config import get_settings
+
     get_settings.cache_clear()
 
     fake_payload = [
@@ -73,6 +77,7 @@ def test_rss_parses_items(monkeypatch) -> None:
 
     class FakeResp:
         text = rss
+
         def raise_for_status(self) -> None: ...
 
     with patch("openquant.ingestion.news.httpx.Client") as mock_client:
@@ -88,6 +93,7 @@ def test_rss_parses_items(monkeypatch) -> None:
 def test_fred_parses_observations(monkeypatch) -> None:
     monkeypatch.setenv("FRED_API_KEY", "test-key")
     from openquant.shared.config import get_settings
+
     get_settings.cache_clear()
 
     fake = {

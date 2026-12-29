@@ -3,6 +3,7 @@
 Concrete implementations are injected at composition time.
 See ADR-0001 (modular monolith) and ADR-0006 (tech earns its place).
 """
+
 from __future__ import annotations
 
 from datetime import date

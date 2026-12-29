@@ -1,4 +1,5 @@
 """Ingest news articles into the pgvector knowledge store."""
+
 from __future__ import annotations
 
 from sqlalchemy import text
@@ -27,15 +28,17 @@ def ingest_news(limit: int | None = None) -> int:
         content = f"{r[2] or ''}. {r[3] or ''}".strip()
         if not content:
             continue
-        docs.append({
-            "source_type": "news",
-            "source_id": str(r[0]),
-            "symbol": r[1],
-            "title": r[2],
-            "content": content,
-            "source_url": r[4],
-            "published_at": r[5],
-        })
+        docs.append(
+            {
+                "source_type": "news",
+                "source_id": str(r[0]),
+                "symbol": r[1],
+                "title": r[2],
+                "content": content,
+                "source_url": r[4],
+                "published_at": r[5],
+            }
+        )
     n = index_documents(docs)
     log.info("news_ingested", articles=len(docs), chunks=n)
     return n

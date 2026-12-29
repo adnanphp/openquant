@@ -3,9 +3,9 @@
 Uses vectorbt for vectorized backtests (fast parameter sweeps) and
 Backtrader for event-driven simulation (stop-loss, take-profit).
 """
+
 from __future__ import annotations
 
-import numpy as np
 import pandas as pd
 import vectorbt as vbt
 
@@ -19,10 +19,10 @@ def run_vectorized_backtest(
     entries: pd.Series,
     exits: pd.Series,
     *,
-    fees: float = 0.001,          # 10 bps commission
-    slippage: float = 0.0005,     # 5 bps slippage
+    fees: float = 0.001,  # 10 bps commission
+    slippage: float = 0.0005,  # 5 bps slippage
     initial_cash: float = 100_000,
-    size: float = 0.95,           # 95% of capital per trade
+    size: float = 0.95,  # 95% of capital per trade
     stop_loss: float | None = None,
     take_profit: float | None = None,
 ) -> dict:
@@ -56,7 +56,10 @@ def run_vectorized_backtest(
         "profit_factor": float(pf.trades.profit_factor()) if len(pf.trades) > 0 else 0.0,
         "num_trades": int(len(pf.trades)),
     }
-    log.info("backtest_done", **{k: round(v, 4) if isinstance(v, float) else v for k, v in metrics.items()})
+    log.info(
+        "backtest_done",
+        **{k: round(v, 4) if isinstance(v, float) else v for k, v in metrics.items()},
+    )
     return metrics
 
 
@@ -82,7 +85,9 @@ def run_backtrader_backtest(
     cerebro.addstrategy(strategy_class, **strategy_kwargs)
 
     cerebro.addanalyzer(bt.analyzers.Returns, _name="returns")
-    cerebro.addanalyzer(bt.analyzers.SharpeRatio, _name="sharpe", timeframe=bt.TimeFrame.Days, annualize=True)
+    cerebro.addanalyzer(
+        bt.analyzers.SharpeRatio, _name="sharpe", timeframe=bt.TimeFrame.Days, annualize=True
+    )
     cerebro.addanalyzer(bt.analyzers.DrawDown, _name="drawdown")
     cerebro.addanalyzer(bt.analyzers.TradeAnalyzer, _name="trades")
 
@@ -98,5 +103,8 @@ def run_backtrader_backtest(
         "max_drawdown": strat.analyzers.drawdown.get_analysis()["max"]["drawdown"] / 100,
         "num_trades": strat.analyzers.trades.get_analysis().get("total", {}).get("total", 0),
     }
-    log.info("backtrader_done", **{k: round(v, 4) if isinstance(v, float) else v for k, v in metrics.items()})
+    log.info(
+        "backtrader_done",
+        **{k: round(v, 4) if isinstance(v, float) else v for k, v in metrics.items()},
+    )
     return metrics

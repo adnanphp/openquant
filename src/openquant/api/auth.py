@@ -1,7 +1,8 @@
 """JWT auth: password hashing, token creation, current-user dependency."""
+
 from __future__ import annotations
 
-from datetime import datetime, timedelta, UTC
+from datetime import UTC, datetime, timedelta
 
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
@@ -9,7 +10,6 @@ from jose import JWTError, jwt
 from passlib.context import CryptContext
 from pydantic import BaseModel
 from sqlalchemy import BigInteger, Boolean, Column, DateTime, MetaData, String, Table, select
-from sqlalchemy.dialects.postgresql import insert
 
 from openquant.api.config import get_api_settings
 from openquant.storage.postgres import get_engine
@@ -86,9 +86,7 @@ async def get_current_user(token: str = Depends(oauth2_scheme)) -> dict:
         raise HTTPException(status_code=401, detail="Not an access token")
     engine = get_engine()
     with engine.connect() as conn:
-        row = conn.execute(
-            select(users).where(users.c.username == payload.sub)
-        ).first()
+        row = conn.execute(select(users).where(users.c.username == payload.sub)).first()
     if row is None:
         raise HTTPException(status_code=401, detail="User not found")
     user = dict(row._mapping)
@@ -102,4 +100,5 @@ def require_role(role: str):
         if user["role"] != role and user["role"] != "admin":
             raise HTTPException(status_code=403, detail=f"Role {role} required")
         return user
+
     return _checker

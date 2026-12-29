@@ -2,6 +2,7 @@
 
 Guardrails (ADR-0005): read-only, citations, no investment advice.
 """
+
 from __future__ import annotations
 
 import json
@@ -85,9 +86,12 @@ def answer_question(question: str, max_tool_rounds: int = 3) -> dict:
     retrieved = semantic_search(question, top_k=5)
     citations = [
         {
-            "source_type": r["source_type"], "source_id": r["source_id"],
-            "symbol": r["symbol"], "title": r["title"],
-            "source_url": r["source_url"], "published_at": r["published_at"],
+            "source_type": r["source_type"],
+            "source_id": r["source_id"],
+            "symbol": r["symbol"],
+            "title": r["title"],
+            "source_url": r["source_url"],
+            "published_at": r["published_at"],
             "score": r["score"],
         }
         for r in retrieved

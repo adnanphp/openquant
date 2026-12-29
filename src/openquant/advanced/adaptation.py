@@ -6,6 +6,7 @@ From the non-stationarity taxonomy:
   3. full retrain (abrupt break — Phase 8's check_drift -> retrain)
   4. model reset (complete regime change)
 """
+
 from __future__ import annotations
 
 from openquant.shared.logging import get_logger
@@ -30,7 +31,9 @@ def choose_adaptation(drift_share: float, regime_changed: bool) -> str:
     return "no_action"
 
 
-def ensemble_reweight(old_weights: dict[str, float], recent_errors: dict[str, float]) -> dict[str, float]:
+def ensemble_reweight(
+    old_weights: dict[str, float], recent_errors: dict[str, float]
+) -> dict[str, float]:
     """Reweight models inversely proportional to recent error (simplified)."""
     eps = 1e-6
     inv = {m: 1.0 / (e + eps) for m, e in recent_errors.items()}

@@ -1,4 +1,5 @@
 """Unit tests for YFinanceMarketConnector — no network calls."""
+
 from __future__ import annotations
 
 from datetime import date

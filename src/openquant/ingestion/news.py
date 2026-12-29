@@ -1,4 +1,5 @@
 """News connectors: Finnhub company-news + Google News RSS fallback."""
+
 from __future__ import annotations
 
 import hashlib
@@ -41,6 +42,7 @@ class FinnhubNewsConnector(BaseConnector):
         articles: list[dict[str, Any]] = []
         with httpx.Client(timeout=30.0) as client:
             for sym in symbols:
+
                 def _get(s: str = sym) -> list[dict[str, Any]]:
                     r = client.get(
                         f"{FINNHUB_BASE}/company-news",
@@ -59,9 +61,7 @@ class FinnhubNewsConnector(BaseConnector):
                     art = NewsArticle(
                         external_id=str(item.get("id", "")),
                         symbol=sym,
-                        published_at=datetime.fromtimestamp(
-                            int(item.get("datetime", 0)), tz=UTC
-                        ),
+                        published_at=datetime.fromtimestamp(int(item.get("datetime", 0)), tz=UTC),
                         source="finnhub",
                         title=item.get("headline", "") or "(no title)",
                         url=item.get("url"),

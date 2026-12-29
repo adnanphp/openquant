@@ -1,10 +1,21 @@
 """End-to-end NLP pipeline: news -> sentiment + entities + embeddings -> OpenSearch + Postgres."""
+
 from __future__ import annotations
 
 import io
 
 import polars as pl
-from sqlalchemy import BigInteger, Column, Date, DateTime, Float, MetaData, String, Table, Text, UniqueConstraint
+from sqlalchemy import (
+    BigInteger,
+    Column,
+    DateTime,
+    Float,
+    MetaData,
+    String,
+    Table,
+    Text,
+    UniqueConstraint,
+)
 from sqlalchemy.dialects.postgresql import insert
 
 from openquant.nlp.config import NLPConfig
@@ -78,7 +89,7 @@ def run_nlp_pipeline(limit: int | None = None) -> int:
 
     # Build OpenSearch docs
     os_docs = []
-    for rec, emb in zip(records, embeddings):
+    for rec, emb in zip(records, embeddings, strict=False):
         os_docs.append(
             {
                 "external_id": rec["external_id"],
@@ -103,7 +114,7 @@ def run_nlp_pipeline(limit: int | None = None) -> int:
     # Write sentiment to Postgres (upsert on external_id)
     engine = get_engine()
     metadata.create_all(engine)
-    now = __import__("datetime").datetime.now(__import__("datetime").UTC)
+    __import__("datetime").datetime.now(__import__("datetime").UTC)
     payload = [
         {
             "external_id": rec["external_id"],

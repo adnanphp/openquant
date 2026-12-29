@@ -5,6 +5,7 @@ debt ratios, revenue growth). Missing fields are stored as NULL — never
 fabricated. See ADR-0006 (tech earns its place) and the yfinance reference
 for the common field list [citation:4].
 """
+
 from __future__ import annotations
 
 from datetime import date
@@ -58,6 +59,7 @@ class YFinanceFundamentalsConnector(BaseConnector):
         snapshots: list[dict[str, Any]] = []
         today = date.today()
         for sym in symbols:
+
             def _get(s: str = sym) -> dict[str, Any]:
                 return yf.Ticker(s).info or {}
 

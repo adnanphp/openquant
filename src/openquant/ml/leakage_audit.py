@@ -8,9 +8,8 @@ literature:
   4. Baseline comparison: majority class + yesterday-direction must be beaten.
   5. Return-shuffle sanity: a model trained on shuffled returns should be ~random.
 """
-from __future__ import annotations
 
-from datetime import date
+from __future__ import annotations
 
 import polars as pl
 
@@ -25,7 +24,8 @@ def audit_availability(df: pl.DataFrame) -> dict:
     # available_at should be <= trade_date end-of-day (21:00 UTC)
     # and target is next-day. So available_at <= trade_date + 1 day.
     violations = df.filter(
-        pl.col("available_at") > (pl.col("trade_date").cast(pl.Datetime("us", "UTC")) + pl.duration(days=1))
+        pl.col("available_at")
+        > (pl.col("trade_date").cast(pl.Datetime("us", "UTC")) + pl.duration(days=1))
     )
     return {
         "check": "availability",
@@ -38,9 +38,7 @@ def audit_availability(df: pl.DataFrame) -> dict:
 def audit_forward_fill(df: pl.DataFrame) -> dict:
     """Check: detect rows where close == previous close (forward-filled / non-trading)."""
     df = df.sort(["symbol", "trade_date"])
-    same_close = df.filter(
-        pl.col("close") == pl.col("close").shift(1).over("symbol")
-    )
+    same_close = df.filter(pl.col("close") == pl.col("close").shift(1).over("symbol"))
     return {
         "check": "forward_fill",
         "total_rows": len(df),

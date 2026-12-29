@@ -3,10 +3,10 @@
 Uses pytorch-forecasting's TemporalFusionTransformer — attention over time
 and features, with interpretable variable importance.
 """
+
 from __future__ import annotations
 
 import warnings
-from datetime import datetime
 
 import pandas as pd
 import polars as pl
@@ -68,7 +68,9 @@ def build_tft_dataset(
     return training, validation
 
 
-def train_tft(training: TimeSeriesDataSet, validation: TimeSeriesDataSet, max_epochs: int = 10) -> TemporalFusionTransformer:
+def train_tft(
+    training: TimeSeriesDataSet, validation: TimeSeriesDataSet, max_epochs: int = 10
+) -> TemporalFusionTransformer:
     """Train a small TFT (CPU-friendly)."""
     from pytorch_lightning import Trainer
 

@@ -1,13 +1,15 @@
 """OpenQuant FastAPI application."""
+
 from __future__ import annotations
 
 import os
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
-from openquant.api.routers import analytics, assistant, auth, backtesting, models, sentiment, stocks
 from openquant.api.observability import setup_metrics, setup_tracing
+from openquant.api.routers import analytics, assistant, auth, backtesting, models, sentiment, stocks
 
 app = FastAPI(
     title="OpenQuant API",
@@ -17,11 +19,11 @@ app = FastAPI(
     redoc_url="/redoc",
 )
 
-from fastapi.responses import JSONResponse
 
 @app.exception_handler(Exception)
 async def _unhandled(request, exc):
     return JSONResponse(status_code=500, content={"detail": str(exc)})
+
 
 app.add_middleware(
     CORSMiddleware,
@@ -46,6 +48,7 @@ async def _startup() -> None:
     """Ensure API auth tables exist on startup."""
     from openquant.api.auth import metadata
     from openquant.storage.postgres import get_engine
+
     metadata.create_all(get_engine())
 
 
@@ -61,20 +64,28 @@ async def health() -> dict:
 @app.get("/contracts", tags=["meta"])
 async def contract_status() -> dict:
     """Validate the Gold marts against their data contracts."""
+    import polars as pl
     from sqlalchemy import text
+
     from openquant.advanced.contracts import validate_contract
     from openquant.storage.postgres import get_engine
-    import polars as pl
 
     engine = get_engine()
     out = {}
     with engine.connect() as conn:
         rows = conn.execute(
-            text("SELECT symbol, trade_date, close, volume FROM analytics_marts.fact_stock_prices LIMIT 1000")
+            text(
+                "SELECT symbol, trade_date, close, volume FROM analytics_marts.fact_stock_prices LIMIT 1000"
+            )
         ).fetchall()
-    df = pl.DataFrame({"symbol": [r[0] for r in rows], "trade_date": [r[1] for r in rows],
-                       "close": [float(r[2]) if r[2] else None for r in rows],
-                       "volume": [int(r[3]) if r[3] else None for r in rows]})
+    df = pl.DataFrame(
+        {
+            "symbol": [r[0] for r in rows],
+            "trade_date": [r[1] for r in rows],
+            "close": [float(r[2]) if r[2] else None for r in rows],
+            "volume": [int(r[3]) if r[3] else None for r in rows],
+        }
+    )
     out["fact_stock_prices"] = validate_contract(df, "fact_stock_prices")
     return out
 
@@ -82,7 +93,9 @@ async def contract_status() -> dict:
 @app.get("/ready", tags=["meta"])
 async def ready() -> dict:
     from sqlalchemy import text
+
     from openquant.storage.postgres import get_engine
+
     try:
         with get_engine().connect() as conn:
             conn.execute(text("SELECT 1"))
