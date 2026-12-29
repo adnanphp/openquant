@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from datetime import date
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class StockOut(BaseModel):
@@ -42,6 +42,7 @@ class PredictionOut(BaseModel):
 
 
 class BacktestRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     strategy: str = "ma_crossover"
     symbols: list[str] = ["AAPL"]
     fast: int = 20

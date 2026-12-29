@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from datetime import datetime, UTC
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordRequestForm
 from pydantic import BaseModel, EmailStr
 from sqlalchemy import select
@@ -58,6 +58,9 @@ async def register(body: RegisterRequest) -> dict:
 
 
 @router.post("/login", response_model=Token)
+async def login(form: OAuth2PasswordRequestForm = Depends(), request: Request = None) -> Token:
+    """Login with a simple in-memory rate limit (5 attempts / minute / IP)."""
+    _check_login_rate(request)
 async def login(form: OAuth2PasswordRequestForm = Depends()) -> Token:
     engine = get_engine()
     with engine.connect() as conn:

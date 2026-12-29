@@ -1,6 +1,8 @@
 """OpenQuant FastAPI application."""
 from __future__ import annotations
 
+import os
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -23,7 +25,7 @@ async def _unhandled(request, exc):
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Phase 10: restrict to the Next.js origin
+    allow_origins=[os.environ.get("FRONTEND_ORIGIN", "http://localhost:3000")],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

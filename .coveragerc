@@ -1,0 +1,14 @@
+[run]
+source = src/openquant
+omit =
+    */tests/*
+    */migrations/*
+    */frontend/*
+    */__pycache__/*
+
+[report]
+exclude_lines =
+    pragma: no cover
+    if __name__ == .__main__.:
+    raise NotImplementedError
+    except ImportError:
