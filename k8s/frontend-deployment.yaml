@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: openquant-frontend
+  namespace: openquant
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: openquant-frontend
+  template:
+    metadata:
+      labels:
+        app: openquant-frontend
+    spec:
+      containers:
+        - name: frontend
+          image: openquant-frontend:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3000
+          env:
+            - name: API_BASE_URL
+              value: http://openquant-api:8000
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: openquant-frontend
+  namespace: openquant
+spec:
+  selector:
+    app: openquant-frontend
+  ports:
+    - name: http
+      port: 3000
+      targetPort: 3000

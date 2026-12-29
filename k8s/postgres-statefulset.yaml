@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: openquant-postgres
+  namespace: openquant
+spec:
+  serviceName: openquant-postgres
+  replicas: 1
+  selector:
+    matchLabels:
+      app: openquant-postgres
+  template:
+    metadata:
+      labels:
+        app: openquant-postgres
+    spec:
+      containers:
+        - name: postgres
+          image: timescale/timescaledb:latest-pg16
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_USER
+              value: openquant
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: openquant-secrets
+                  key: postgres-password
+            - name: POSTGRES_DB
+              value: openquant
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 10Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: openquant-postgres
+  namespace: openquant
+spec:
+  selector:
+    app: openquant-postgres
+  ports:
+    - port: 5432
+      targetPort: 5432
+  clusterIP: None   # headless — StatefulSet stable DNS

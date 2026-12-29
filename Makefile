@@ -148,3 +148,37 @@ api-run:
 
 api-test:
 	$(PY) -m pytest tests/api -v
+
+# --- Phase 12: Infrastructure ---
+docker-build-api:
+	docker build -f docker/api/Dockerfile -t openquant-api:latest .
+
+docker-build-frontend:
+	docker build -f docker/frontend/Dockerfile -t openquant-frontend:latest ./src/frontend
+
+docker-build: docker-build-api docker-build-frontend
+
+compose-prod-up:
+	docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+
+compose-prod-down:
+	docker compose -f docker-compose.yml -f docker-compose.prod.yml down
+
+tf-init:
+	cd terraform && terraform init
+
+tf-apply:
+	cd terraform && terraform apply -auto-approve
+
+tf-destroy:
+	cd terraform && terraform destroy -auto-approve
+
+k8s-load-images:
+	kind load docker-image openquant-api:latest --name openquant
+	kind load docker-image openquant-frontend:latest --name openquant
+
+k8s-apply:
+	kubectl apply -f k8s/
+
+k8s-status:
+	kubectl -n openquant get pods,svc,ingress,hpa
