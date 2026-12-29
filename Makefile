@@ -182,3 +182,16 @@ k8s-apply:
 
 k8s-status:
 	kubectl -n openquant get pods,svc,ingress,hpa
+
+# --- Phase 13: Observability ---
+obs-up:
+	docker compose -f docker-compose.yml -f docker-compose.prod.yml -f docker-compose.observability.yml up -d prometheus grafana loki promtail otel-collector
+
+obs-down:
+	docker compose -f docker-compose.yml -f docker-compose.prod.yml -f docker-compose.observability.yml down
+
+metrics:
+	curl -s http://localhost:8000/metrics | head -40
+
+prom-targets:
+	curl -s http://localhost:9090/api/v1/targets | python3 -c "import sys,json; [print(t['labels']['job'], t['health']) for t in json.load(sys.stdin)['data']['activeTargets']]"
