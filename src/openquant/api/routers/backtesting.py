@@ -5,6 +5,7 @@ from fastapi import APIRouter, HTTPException
 from sqlalchemy import text
 
 from openquant.api.deps import get_db_engine
+from openquant.api.observability import backtest_runs_total
 from openquant.api.schemas import BacktestRequest, BacktestResult
 from openquant.backtest.engine import run_vectorized_backtest
 from openquant.backtest.strategies import ma_crossover_signals
@@ -46,5 +47,7 @@ async def run_backtest(req: BacktestRequest) -> list[BacktestResult]:
             )
         )
     if not results:
+        backtest_runs_total.labels(strategy=req.strategy, status="error").inc()
         raise HTTPException(status_code=400, detail="No valid symbols for backtest")
+    backtest_runs_total.labels(strategy=req.strategy, status="success").inc()
     return results

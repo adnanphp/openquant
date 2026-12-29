@@ -5,6 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from openquant.api.routers import analytics, assistant, auth, backtesting, models, sentiment, stocks
+from openquant.api.observability import setup_metrics, setup_tracing
 
 app = FastAPI(
     title="OpenQuant API",
@@ -44,6 +45,10 @@ async def _startup() -> None:
     from openquant.api.auth import metadata
     from openquant.storage.postgres import get_engine
     metadata.create_all(get_engine())
+
+
+setup_metrics(app)
+setup_tracing(app)
 
 
 @app.get("/health", tags=["meta"])
