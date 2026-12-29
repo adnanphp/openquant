@@ -13,6 +13,7 @@ default_args = {"owner": "openquant", "retries": 1, "retry_delay": timedelta(min
 def check_drift(**_):
     """Run Evidently drift detection; return 'retrain' or 'skip'."""
     from openquant.ml.drift import detect_data_drift, load_features_df
+    from openquant.advanced.adaptation import choose_adaptation
 
     df = load_features_df()
     if len(df) < 500:

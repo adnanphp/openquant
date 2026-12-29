@@ -58,6 +58,27 @@ async def health() -> dict:
     return {"status": "ok", "service": "openquant-api"}
 
 
+@app.get("/contracts", tags=["meta"])
+async def contract_status() -> dict:
+    """Validate the Gold marts against their data contracts."""
+    from sqlalchemy import text
+    from openquant.advanced.contracts import validate_contract
+    from openquant.storage.postgres import get_engine
+    import polars as pl
+
+    engine = get_engine()
+    out = {}
+    with engine.connect() as conn:
+        rows = conn.execute(
+            text("SELECT symbol, trade_date, close, volume FROM analytics_marts.fact_stock_prices LIMIT 1000")
+        ).fetchall()
+    df = pl.DataFrame({"symbol": [r[0] for r in rows], "trade_date": [r[1] for r in rows],
+                       "close": [float(r[2]) if r[2] else None for r in rows],
+                       "volume": [int(r[3]) if r[3] else None for r in rows]})
+    out["fact_stock_prices"] = validate_contract(df, "fact_stock_prices")
+    return out
+
+
 @app.get("/ready", tags=["meta"])
 async def ready() -> dict:
     from sqlalchemy import text
