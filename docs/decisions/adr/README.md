@@ -8,7 +8,5 @@
 | 0004 | Temporal validation is mandatory for all ML | Accepted |
 | 0005 | AI research assistant is read-only, cited, non-advisory | Accepted |
 | 0006 | Every technology earns its place | Accepted |
-
-Format: Michael Nygard's ADR template (Context / Decision / Consequences /
-Alternatives). Add a new file per decision; never edit history.
 | 0009 | Social sentiment deferred | Accepted |
+| 0010 | MLflow sqlite backend for model registry | Accepted |
