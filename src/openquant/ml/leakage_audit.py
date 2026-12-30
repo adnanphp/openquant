@@ -70,8 +70,8 @@ def audit_baselines(df: pl.DataFrame) -> dict:
         "train_rows": len(train),
         "test_rows": len(test),
         "majority_class": majority,
-        "majority_accuracy": round(float(majority_acc), 4),
-        "yesterday_direction_accuracy": round(float(yesterday_acc), 4),
+        "majority_accuracy": round(float(majority_acc), 4),  # type: ignore[arg-type]
+        "yesterday_direction_accuracy": round(float(yesterday_acc), 4),  # type: ignore[arg-type]
         "status": "info",
     }
 

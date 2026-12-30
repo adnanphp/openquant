@@ -49,7 +49,7 @@ def _run_tool(name: str, args: dict) -> dict:
     if fn is None:
         return {"error": f"unknown tool {name}"}
     try:
-        return fn(**args)
+        return fn(**args)  # type: ignore[operator]  # type: ignore[operator]
     except Exception as exc:
         log.warning("tool_failed", tool=name, error=str(exc))
         return {"error": str(exc)}

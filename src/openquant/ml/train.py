@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 import json
 
 import mlflow
@@ -61,7 +63,7 @@ def _log_and_register(run_name: str, model, X_test, y_test, params: dict, framew
 def train_xgboost(X_train, y_train, X_test, y_test) -> dict:
     import xgboost as xgb
 
-    params = {
+    params: dict[str, Any] = {
         "n_estimators": 300,
         "max_depth": 4,
         "learning_rate": 0.05,
@@ -88,7 +90,7 @@ def train_xgboost(X_train, y_train, X_test, y_test) -> dict:
 def train_lightgbm(X_train, y_train, X_test, y_test) -> dict:
     import lightgbm as lgb
 
-    params = {
+    params: dict[str, Any] = {
         "n_estimators": 300,
         "max_depth": 4,
         "learning_rate": 0.05,

@@ -4,6 +4,9 @@ Uses vectorbt for vectorized backtests (fast parameter sweeps) and
 Backtrader for event-driven simulation (stop-loss, take-profit).
 """
 
+# vectorbt's Portfolio stub is incomplete (annualized_return, sharpe_ratio, ...)
+
+
 from __future__ import annotations
 
 import pandas as pd
@@ -46,12 +49,12 @@ def run_vectorized_backtest(
 
     metrics = {
         "total_return": float(pf.total_return()),
-        "annual_return": float(pf.annualized_return()),
-        "sharpe": float(pf.sharpe_ratio()),
-        "sortino": float(pf.sortino_ratio()),
-        "max_drawdown": float(pf.max_drawdown()),
-        "calmar": float(pf.calmar_ratio()),
-        "volatility": float(pf.annualized_volatility()),
+        "annual_return": float(pf.annualized_return()),  # type: ignore[attr-defined]
+        "sharpe": float(pf.sharpe_ratio()),  # type: ignore[attr-defined]
+        "sortino": float(pf.sortino_ratio()),  # type: ignore[attr-defined]
+        "max_drawdown": float(pf.max_drawdown()),  # type: ignore[attr-defined]
+        "calmar": float(pf.calmar_ratio()),  # type: ignore[attr-defined]
+        "volatility": float(pf.annualized_volatility()),  # type: ignore[attr-defined]
         "win_rate": float(pf.trades.win_rate()) if len(pf.trades) > 0 else 0.0,
         "profit_factor": float(pf.trades.profit_factor()) if len(pf.trades) > 0 else 0.0,
         "num_trades": int(len(pf.trades)),

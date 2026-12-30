@@ -5,6 +5,8 @@ A model that doesn't beat these out-of-sample is not a signal.
 
 from __future__ import annotations
 
+from typing import Any
+
 import polars as pl
 
 from openquant.ml.features import build_feature_matrix
@@ -54,7 +56,7 @@ def evaluate_baselines() -> dict:
     df = build_feature_matrix()
     train, val, test = chronological_split(df)
 
-    results = {}
+    results: dict[str, dict[str, Any]] = {}
 
     # Majority class
     majority = int(train["target_up"].mode()[0])
