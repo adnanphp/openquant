@@ -1,0 +1,2 @@
+src/frontend/playwright-report/** linguist-generated=true
+dbt/target/** linguist-generated=true
