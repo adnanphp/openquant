@@ -4,11 +4,9 @@ from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 
+import jwt
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
-
-# from jose import JWTError, jwt
-import jwt
 from passlib.context import CryptContext
 from pydantic import BaseModel
 from sqlalchemy import BigInteger, Boolean, Column, DateTime, MetaData, String, Table, select
