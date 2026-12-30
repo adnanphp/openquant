@@ -51,13 +51,8 @@ resource "kubernetes_secret" "openquant_secrets" {
   type = "Opaque"
   data = {
     postgres-password = var.postgres_password
-    jwt-secret = var.jwt_secret
+    jwt-secret        = var.jwt_secret
     groq-api-key      = var.groq_api_key
   }
 }
 
-variable "groq_api_key" {
-  type      = string
-  sensitive = true
-  default   = ""
-}

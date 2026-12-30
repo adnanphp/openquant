@@ -43,3 +43,10 @@ terraform/crash.log
 
 # Coverage
 .coverage*
+
+# Terraform state and local configuration
+terraform/*.tfstate
+terraform/*.tfstate.*
+terraform/.terraform/
+terraform/*.tfvars
+terraform/*.tfvars.json
