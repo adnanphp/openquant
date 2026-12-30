@@ -57,7 +57,7 @@ jobs:
           POSTGRES_PASSWORD: change-me
           POSTGRES_DB: openquant
         run: |
-          pytest -n auto \
+          pytest \
             --cov=src/openquant \
             --cov-report=xml \
             --cov-report=term \
