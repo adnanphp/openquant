@@ -31,7 +31,7 @@ dependencies = [
     # Phase 6 — ML
     "scikit-learn>=1.5",
     "xgboost>=2.0,<3",
-    "lightgbm>=4.7.1",
+    "lightgbm>=4.3",
     "shap>=0.45",
     "mlflow>=2.13",
     # Phase 7 — quant
