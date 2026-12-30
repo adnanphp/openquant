@@ -1,5 +1,8 @@
 # OpenQuant
 
+[![OpenQuant CI](https://github.com/adnanphp/openquant/actions/workflows/ci.yml/badge.svg)](https://github.com/adnanphp/openquant/actions/workflows/ci.yml)
+
+
 **End-to-end financial intelligence & quantitative analytics platform.**
 
 Ingest market, news, social, fundamental and economic data → lakehouse → NLP → ML
