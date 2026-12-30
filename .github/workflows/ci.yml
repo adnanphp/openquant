@@ -94,6 +94,7 @@ jobs:
         with:
           scan-type: fs
           scan-ref: .
+          trivyignores: .trivyignore.yaml
           severity: CRITICAL,HIGH
           exit-code: "1"
 

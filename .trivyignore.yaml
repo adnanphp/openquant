@@ -1,0 +1,12 @@
+vulnerabilities:
+  - id: CVE-2026-92786
+    paths:
+      - "mlartifacts/1/models/m-2f755ecc6274420796012d6a0dbaf1aa/artifacts/requirements.txt"
+    purls:
+      - "pkg:pypi/lightgbm"
+    expired_at: "2027-01-29T00:00:00Z"
+    statement: >-
+      Temporary risk acceptance. The committed model uses skops serialization;
+      SHAP explanations currently use XGBoost, not LightGBM. The application
+      does not currently load untrusted LightGBM text models. Review when an
+      upstream fix becomes available.
