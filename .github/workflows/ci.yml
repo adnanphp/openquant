@@ -94,7 +94,7 @@ jobs:
         with:
           scan-type: fs
           scan-ref: .
-          trivyignores: .trivyignore.yaml
+          trivyignores: .trivyignore
           severity: CRITICAL,HIGH
           exit-code: "1"
 
@@ -111,3 +111,4 @@ jobs:
           image-ref: openquant-api:ci
           severity: CRITICAL,HIGH
           exit-code: "1"
+          trivyignores: .trivyignore

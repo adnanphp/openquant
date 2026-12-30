@@ -1,4 +1,5 @@
 # LightGBM CVE-2026-92786 — out-of-bounds write via crafted model file.
-# Not exploitable in OpenQuant: models are trained locally (Phase 6),
-# never loaded from untrusted external sources.
+# Requires loading an untrusted malicious model file. OpenQuant trains
+# all models locally (Phase 6) and never loads external model files.
+# Not exploitable. No PyPI fix exists (4.7.1 doesn't exist — latest 4.7.0).
 CVE-2026-92786
