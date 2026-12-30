@@ -78,7 +78,10 @@ def _check_login_rate(request) -> None:
 
 
 @router.post("/login", response_model=Token)
-async def login(form: OAuth2PasswordRequestForm = Depends(), request: Request | None = None) -> Token:
+async def login(
+    request: Request,
+    form: OAuth2PasswordRequestForm = Depends(),
+) -> Token:
     """Login with a simple in-memory rate limit (5 attempts / minute / IP)."""
     _check_login_rate(request)
     engine = get_engine()
